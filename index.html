@@ -10399,7 +10399,7 @@ function renderSession(session){
   const user = session && session.user;
   const metadata = user && user.user_metadata ? user.user_metadata : {};
   const avatarUrl = metadata.avatar_url || metadata.picture || '';
-  authLabel.textContent = user ? (metadata.full_name || metadata.name || 'Account') : 'Sign in';
+  authLabel.textContent = user ? '' : 'Sign in';
   openBtn.classList.toggle('af-signed-in', !!user);
   openBtn.setAttribute('aria-label', user ? 'Signed in as ' + (user.email || 'Google user') : 'Sign in');
   if (user && avatarUrl) {
