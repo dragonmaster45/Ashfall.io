@@ -10338,7 +10338,7 @@ setInterval(function(){
 </script>
 
 <style id="afAuthStyles">
-#afAuthRoot{position:fixed;top:12px;right:12px;z-index:2147483000;font:500 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
+#afAuthRoot{position:fixed!important;top:max(12px,env(safe-area-inset-top,0px))!important;right:max(12px,env(safe-area-inset-right,0px))!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;clip-path:none!important;font:500 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
 #afAuthOpen{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(12,14,20,.88);color:#fff;padding:10px 15px;cursor:pointer;box-shadow:0 6px 24px #0005;backdrop-filter:blur(12px)}
 #afAuthOpen:hover{background:#242936}
 #afAuthShade{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px}
