@@ -925,6 +925,17 @@ html,body{overscroll-behavior:none}
 .ab-profile-char span{font:800 11px var(--ab-font-display);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .ab-profile-char.selected{border-color:#ffcf52;box-shadow:0 0 12px rgba(255,207,82,.25)}
 .ab-profile-status{min-height:16px;color:#d9c99f;font:700 12px var(--ab-font-body);text-align:center}
+.ab-friends-panel{display:grid;gap:10px;padding:12px;background:#0d0913;border:1px solid #34263e}
+.ab-friends-title{font:900 17px var(--ab-font-display);letter-spacing:.12em;color:#ffcf52}
+.ab-friends-add{display:flex;gap:8px;flex-wrap:wrap}
+.ab-friends-add input{flex:1;min-width:150px;background:#08060c;border:1px solid #51415e;color:#fff;padding:10px;font:700 14px var(--ab-font-body);letter-spacing:.08em}
+.ab-friends-list{display:grid;gap:6px}
+.ab-friend-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#171020;border:1px solid #30243b;font:700 13px var(--ab-font-body)}
+.ab-friend-row small{display:block;color:#a99caf;font-size:10px;letter-spacing:.08em}
+.ab-friend-actions{display:flex;gap:5px}
+.ab-friend-actions button{padding:5px 8px;font:800 11px var(--ab-font-display);cursor:pointer;color:#fff;background:#251a30;border:1px solid #6b5579}
+.ab-friends-empty{color:#8f849b;font:700 12px var(--ab-font-body)}
+
 @media(max-width:520px){.ab-profile-summary>canvas{width:76px;height:76px;flex-basis:76px}.ab-profile-name{font-size:22px}.ab-profile-character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ab-mode-ranked {border-color:#9a7627;background:linear-gradient(160deg,rgba(55,39,8,.92),rgba(12,8,18,.98));}
 .ab-mode-ranked:hover {border-color:#ffcf52;box-shadow:0 0 35px rgba(229,173,53,.4),inset 0 0 25px rgba(229,173,53,.12);}
@@ -2588,6 +2599,18 @@ body.playing .dpad,body.playing .face{pointer-events:none}
       </div>
       <div class="ab-profile-section-label">CHOOSE YOUR PROFILE PICTURE</div>
       <div id="abProfileCharacterGrid" class="ab-profile-character-grid"></div>
+      <section class="ab-friends-panel" aria-label="Friends">
+        <div class="ab-friends-title">FRIENDS</div>
+        <div class="ab-friends-add">
+          <input id="abFriendIdInput" type="text" maxlength="16" placeholder="ENTER PLAYER ID · ASH-XXXXXXXX" autocomplete="off" spellcheck="false">
+          <button type="button" id="abFriendAddBtn" class="ab-btn">ADD FRIEND</button>
+        </div>
+        <div class="ab-friends-title">FRIEND REQUESTS</div>
+        <div id="abFriendIncoming" class="ab-friends-list"><div class="ab-friends-empty">Loading requests…</div></div>
+        <div class="ab-friends-title">YOUR FRIENDS</div>
+        <div id="abFriendList" class="ab-friends-list"><div class="ab-friends-empty">Loading friends…</div></div>
+        <div id="abFriendStatus" class="ab-profile-status" aria-live="polite"></div>
+      </section>
       <div id="abProfileStatus" class="ab-profile-status" aria-live="polite"></div>
     </div>
   </div>
@@ -10609,6 +10632,49 @@ function profileStatus(message) {
   const el = document.getElementById('abProfileStatus');
   if (el) el.textContent = message || '';
 }
+function friendStatus(message) {
+  const el=document.getElementById('abFriendStatus');
+  if(el) el.textContent=message||'';
+}
+function friendRow(name,id,actions=[]) {
+  const row=document.createElement('div'); row.className='ab-friend-row';
+  const info=document.createElement('div'); const strong=document.createElement('strong'); strong.textContent=name||'Player';
+  const small=document.createElement('small'); small.textContent=id||'';
+  info.append(strong,small); row.append(info);
+  if(actions.length){const box=document.createElement('div');box.className='ab-friend-actions';
+    for(const action of actions){const b=document.createElement('button');b.type='button';b.textContent=action.label;b.addEventListener('click',action.run);box.append(b);}
+    row.append(box);
+  }
+  return row;
+}
+async function refreshFriends() {
+  const {data,error}=await supabase.rpc('ashfall_friend_data');
+  if(error) throw error;
+  const incoming=document.getElementById('abFriendIncoming');
+  const friends=document.getElementById('abFriendList');
+  incoming.replaceChildren(); friends.replaceChildren();
+  const requests=data?.incoming||[], list=data?.friends||[];
+  if(!requests.length){const e=document.createElement('div');e.className='ab-friends-empty';e.textContent='No new friend requests.';incoming.append(e);}
+  for(const req of requests){
+    incoming.append(friendRow(req.display_name,req.player_id,[
+      {label:'ACCEPT',run:async()=>{try{friendStatus('Accepting…');const r=await supabase.rpc('ashfall_respond_friend',{p_request_id:req.request_id,p_accept:true});if(r.error)throw r.error;await refreshFriends();friendStatus('Friend added.');}catch(e){friendStatus(e.message||'Could not accept request.');}}},
+      {label:'DECLINE',run:async()=>{try{friendStatus('Declining…');const r=await supabase.rpc('ashfall_respond_friend',{p_request_id:req.request_id,p_accept:false});if(r.error)throw r.error;await refreshFriends();friendStatus('Request declined.');}catch(e){friendStatus(e.message||'Could not decline request.');}}}
+    ]));
+  }
+  if(!list.length){const e=document.createElement('div');e.className='ab-friends-empty';e.textContent='No friends yet — add someone using their Player ID.';friends.append(e);}
+  for(const person of list) friends.append(friendRow(person.display_name,person.player_id));
+  const outgoing=data?.outgoing||[];
+  if(outgoing.length){const label=document.createElement('div');label.className='ab-friends-empty';label.textContent='Pending: '+outgoing.map(x=>x.display_name+' ('+x.player_id+')').join(', ');incoming.append(label);}
+}
+async function addFriendById() {
+  const input=document.getElementById('abFriendIdInput'); const id=(input?.value||'').trim().toUpperCase();
+  if(!/^ASH-[A-F0-9]{8,12}$/.test(id)){friendStatus('Enter a valid Player ID, e.g. ASH-12AB34CD.');return;}
+  try{friendStatus('Sending friend request…');const {data,error}=await supabase.rpc('ashfall_add_friend',{p_player_id:id});if(error)throw error;
+    friendStatus(data?.message||({sent:'Friend request sent.',already_friends:'You are already friends.'}[data?.status]||'Request updated.'));
+    input.value='';await refreshFriends();
+  }catch(e){friendStatus(e.message||'Could not send friend request.');}
+}
+
 async function loadProfile() {
   profileStatus('Loading profile…');
   currentUser = await ensureGuest();
@@ -10683,7 +10749,7 @@ async function openProfile() {
   const modal=document.getElementById('abProfileModal');
   if (!modal) return;
   modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
-  try { await loadProfile(); }
+  try { await loadProfile(); await refreshFriends(); }
   catch (e) { profileStatus('Profile error: '+(e?.message||'Please try again.')); }
 }
 async function recordCharacter(characterId) {
@@ -10713,6 +10779,8 @@ async function saveProfileName() {
 window.ASHFALL_PROFILE = {open:openProfile, recordCharacter};
 document.getElementById('abBtnOpenProfile')?.addEventListener('click',openProfile);
 document.getElementById('abProfileSaveName')?.addEventListener('click',saveProfileName);
+document.getElementById('abFriendAddBtn')?.addEventListener('click',addFriendById);
+document.getElementById('abFriendIdInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')addFriendById();});
 document.getElementById('abProfileNameInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')saveProfileName();});
 document.getElementById('abBtnCloseProfile')?.addEventListener('click',()=>{
   const modal=document.getElementById('abProfileModal');
