@@ -5352,7 +5352,11 @@ function tick(){
   for(const f of [G.p1,G.p2]){if(!f.ai)applyInput(f,ib?ib[f.pl]:sample(f.pl));}
   G.sim++;
   if(NET.active)netCheck();
-  if(G.cine){G.cine.t++;if(G.cine.t>=G.cine.len)G.cine=null;return;}
+  if(G.cine){
+  G.cine.t++;
+  if(G.cine.t>=G.cine.len)G.cine=null;
+  if(!NET.active)return;
+  }
   if(G.hitstop>0){G.hitstop--;return;}
   if(G.slow>0){G.slow--;if(G.sim%3)return;}
   const a=G.p1,b=G.p2,live=G.state==='fight';
