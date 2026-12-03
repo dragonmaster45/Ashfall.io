@@ -1,0 +1,11 @@
+ASHFALL IO voice assets
+
+voice-super-male.ogg: “Prepare yourself” from Kenney, Voiceover Pack (Fighter).
+voice-super-female.ogg: “Power up” from Kenney, Voiceover Pack (Female voiceover pack).
+
+Both source packs are released under Creative Commons CC0 1.0.
+Sources:
+https://kenney.nl/assets/voiceover-pack-fighter
+https://kenney.nl/assets/voiceover-pack
+
+These are generic recorded game voice lines, not original anime character actor recordings. They are triggered locally on super-move activation and do not send network messages.

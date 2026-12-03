@@ -3116,8 +3116,12 @@ const CUE={
   r1:{file:'audio/mk-round-1-ffight.mp3',      wordT:14,numT:46,fight:96, go:126,end:172},
   r2:{file:'audio/mk-round-2-fight.mp3',       wordT:18,numT:64,fight:156,go:186,end:232},
   rf:{file:'audio/mk-round-final-fight-gong.mp3',wordT:6,numT:38,gong:96,fight:138,go:168,end:216},
-  ko:{file:'audio/k-o-sound-effect.mp3'}
+  ko:{file:'audio/k-o-sound-effect.mp3'},
+  supM:{file:'audio/voice-super-male.ogg'},
+  supF:{file:'audio/voice-super-female.ogg'}
 };
+// Kenney CC0 fighter voices: shared battle callouts, selected by fighter presentation.
+const SUPER_VOICE={mira:'supF',lian:'supF',suki:'supF',yuna:'supF',zerotwo:'supF',lia:'supF',mikasa:'supF'};
 const rkOf=n=>n>=3?'rf':(n===2?'r2':'r1');
 const koHold=()=>!G.koRound?190:(((G.p1.wins>=2||G.p2.wins>=2)&&G.p1.wins!==G.p2.wins)?245:208);
 
@@ -3886,7 +3890,7 @@ function startMove(f,name){
   if(name===f.id+'_sb')f.s2cd=180;
   if(name===f.id+'_sa')f.s1cd=120;
   setSt(f,'attack');
-  if(f.mv.sup){f.meter=0;G.cine={t:0,len:f.ch.blade?78:60,f,name:f.mv.nm||f.ch.sp.su,mv:name};f.inv=Math.max(f.inv,f.ch.blade?100:64);sfx('super');}
+  if(f.mv.sup){f.meter=0;G.cine={t:0,len:f.ch.blade?78:60,f,name:f.mv.nm||f.ch.sp.su,mv:name};f.inv=Math.max(f.inv,f.ch.blade?100:64);sfx('super');ANN.play(SUPER_VOICE[f.id]||'supM','super:'+ANN.match+':'+f.id+':'+G.sim);}
   if(f.mv.invf)f.inv=Math.max(f.inv,f.mv.invf);
   sfx('whoosh',f.id);
   if(/_s[abu]$/.test(name))sfx('voice',f.id);
