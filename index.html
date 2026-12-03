@@ -8651,7 +8651,7 @@ function netAbort(text){
   setOnMsg(text);
 }
 function beginNet(m){
-  DELAY=(m.dl>=2&&m.dl<=10)?m.dl:5;
+  DELAY=Number.isInteger(m.dl)?Math.max(1,Math.min(8,m.dl)):2;
   NET.mid=m.mid;NET.in={p1:{},p2:{}};NET.mine={};NET.t=0;NET.ack=0;NET.stall=0;NET.csMine={};NET.csTheirs={};NET.lastCs=null;NET.desync=false;
   for(let i=0;i<DELAY;i++){NET.in.p1[i]=0;NET.in.p2[i]=0;NET.mine[i]=0;}
   NET.s=DELAY;NET.me=NET.host?'p1':'p2';NET.active=true;NET.lobby=false;NET.ready=false;NET.peerReady=false;document.getElementById('lobbyRow').hidden=true;
@@ -8673,8 +8673,10 @@ function hostStart(){
 function pickDelay(){
   const rtt = NET.rttMedian || 50;
   const jit = NET.jitter || 8;
-  const d = Math.ceil((rtt + jit * 1.5) / 33.33) + 1;
-  return Math.max(2, Math.min(8, d));
+  // RTT is round-trip time; estimate one-way latency and add a jitter allowance.
+  // Remove the old full-RTT + extra-frame padding to reduce input delay.
+  const d = Math.ceil(((rtt * 0.5) + jit) / 16.67);
+  return Math.max(1, Math.min(8, d));
 }
 setInterval(()=>{
   if(NET.host&&NET.room&&NET.peer&&(NET.lobby||NET.active)){
@@ -8695,7 +8697,7 @@ function onLob(msg){
     return;
   }
   if(m.t==='delay'&&!NET.host&&Number.isInteger(m.dl)){
-    DELAY = Math.max(2, Math.min(8, m.dl));
+    DELAY = Math.max(1, Math.min(8, m.dl));
     return;
   }
   if(m.t==='bye'){
