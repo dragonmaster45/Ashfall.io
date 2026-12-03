@@ -8658,7 +8658,7 @@ function netCleanup(){
   for(const u of NET.subs){try{u();}catch(_){}}
   NET.subs=[];
   if(NET.room){try{NET.room.emit('lob',{t:'bye'}).catch(()=>{});}catch(_){}try{NET.room.leave();}catch(_){}}
-  NET.room=null;NET.active=false;NET.lobby=false;NET.ready=false;NET.peerReady=false;NET.peer=null;NET.host=false;NET.startMsg=null;
+  NET.room=null;NET.active=false;NET.lobby=false;NET.ready=false;NET.peerReady=false;NET.peer=null;NET.host=false;NET.startMsg=null;NET.rankMatchId=null;NET.rankOpponentId=null;NET.rankPlayerId=null;NET.rankTier=null;
   $('netBar').hidden=true;
 }
 function netLeave(){netCleanup();}
