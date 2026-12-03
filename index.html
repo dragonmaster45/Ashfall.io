@@ -886,6 +886,36 @@ html,body{overscroll-behavior:none}
   border-color: #00d0ff;
   box-shadow: 0 0 35px rgba(0, 208, 255, 0.45), inset 0 0 25px rgba(0, 208, 255, 0.15);
 }
+
+/* PLAYER PROFILE */
+.ab-profile-trigger{position:absolute;right:clamp(12px,3vw,30px);top:12px;width:58px;height:58px;padding:3px;border:2px solid #d8a83c;border-radius:50%;background:#100b16;cursor:pointer;box-shadow:0 0 18px rgba(229,173,53,.28);z-index:5}
+.ab-profile-trigger canvas{width:100%;height:100%;border-radius:50%;object-fit:cover}
+.ab-profile-trigger-dot{position:absolute;width:11px;height:11px;right:0;bottom:1px;border-radius:50%;background:#42d982;border:2px solid #0b0710}
+.ab-profile-modal{z-index:10020;overflow:auto}
+.ab-profile-content{width:min(94vw,720px);max-height:92vh;overflow:auto;padding:clamp(14px,3vw,24px);display:flex;flex-direction:column;gap:14px}
+.ab-profile-summary{display:flex;align-items:center;gap:18px;padding:14px;background:linear-gradient(120deg,rgba(229,173,53,.13),rgba(15,10,22,.95));border:1px solid rgba(229,173,53,.3)}
+.ab-profile-summary>canvas{width:104px;height:104px;flex:0 0 104px;border-radius:50%;border:2px solid #d5a33b;background:#09060d}
+.ab-profile-identity{display:flex;flex-direction:column;gap:6px;min-width:0}
+.ab-profile-name{font:900 28px/1 var(--ab-font-display);letter-spacing:.08em;color:#fff}
+.ab-profile-sub{font:700 11px var(--ab-font-body);letter-spacing:.12em;color:var(--ab-muted,#9b91a6)}
+.ab-profile-rank{display:flex;align-items:center;gap:8px;color:#ffdc79;font:900 14px var(--ab-font-display);letter-spacing:.08em;flex-wrap:wrap}
+.ab-profile-rank span{font-size:22px}.ab-profile-rank b{padding:4px 8px;background:rgba(229,173,53,.12);border:1px solid rgba(229,173,53,.3)}
+.ab-profile-record{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.ab-profile-record>div{padding:12px 6px;text-align:center;background:#100b17;border:1px solid #30243b;display:flex;flex-direction:column;gap:3px}
+.ab-profile-record strong{font:900 30px/1 var(--ab-font-display);color:#fff}
+.ab-profile-record span,.ab-profile-section-label{font:800 12px var(--ab-font-display);letter-spacing:.16em;color:#a99caf}
+.ab-profile-most{padding:10px 12px;background:#100b17;border:1px solid #30243b;display:grid;gap:8px}
+.ab-profile-most-row{display:flex;align-items:center;gap:12px}
+.ab-profile-most-row canvas{width:58px;height:58px;border-radius:50%;border:1px solid #8b6a2a;background:#08050d}
+.ab-profile-most-row strong{display:block;font:900 22px var(--ab-font-display);color:#ffcf52}
+.ab-profile-most-row small{display:block;color:#a99caf;font:700 11px var(--ab-font-body);letter-spacing:.1em}
+.ab-profile-character-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
+.ab-profile-char{padding:6px 4px;background:#100b17;border:1px solid #30243b;color:#eee;display:grid;justify-items:center;gap:4px;cursor:pointer;min-width:0}
+.ab-profile-char canvas{width:54px;height:54px;border-radius:50%;border:1px solid #55445f;background:#08050d}
+.ab-profile-char span{font:800 11px var(--ab-font-display);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.ab-profile-char.selected{border-color:#ffcf52;box-shadow:0 0 12px rgba(255,207,82,.25)}
+.ab-profile-status{min-height:16px;color:#d9c99f;font:700 12px var(--ab-font-body);text-align:center}
+@media(max-width:520px){.ab-profile-summary>canvas{width:76px;height:76px;flex-basis:76px}.ab-profile-name{font-size:22px}.ab-profile-character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .ab-mode-ranked {border-color:#9a7627;background:linear-gradient(160deg,rgba(55,39,8,.92),rgba(12,8,18,.98));}
 .ab-mode-ranked:hover {border-color:#ffcf52;box-shadow:0 0 35px rgba(229,173,53,.4),inset 0 0 25px rgba(229,173,53,.12);}
 .ab-mode-ranked .ab-mode-badge {background:rgba(229,173,53,.15);border-color:rgba(255,207,82,.45);color:#ffdc79;}
@@ -2188,6 +2218,10 @@ body.playing .dpad,body.playing .face{pointer-events:none}
   <div id="abScreenMode" class="ab-screen ab-screen-mode">
     <div class="ab-screen-header">
       <div class="ab-header-title"><span>&#9876;</span> SELECT MODE</div>
+      <button type="button" id="abBtnOpenProfile" class="ab-profile-trigger" aria-label="Open player profile" title="Player profile">
+        <canvas id="abProfileAvatar" width="88" height="88"></canvas>
+        <span class="ab-profile-trigger-dot"></span>
+      </button>
     </div>
     <div class="ab-mode-cards">
       <!-- CPU Mode Card -->
@@ -2507,6 +2541,36 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         <!-- Right: 19 Characters Roster Grid -->
         <div class="ab-select-modal-grid" id="abModalRosterGrid"></div>
       </div>
+    </div>
+  </div>
+
+  <!-- PLAYER PROFILE -->
+  <div id="abProfileModal" class="ab-modal ab-profile-modal" aria-hidden="true">
+    <div class="ab-modal-content ab-profile-content">
+      <div class="ab-screen-header">
+        <div class="ab-header-title"><span>&#128100;</span> PLAYER PROFILE</div>
+        <button type="button" id="abBtnCloseProfile" class="ab-btn ab-btn-back">✕ CLOSE</button>
+      </div>
+      <div class="ab-profile-summary">
+        <canvas id="abProfileLargeAvatar" width="180" height="180"></canvas>
+        <div class="ab-profile-identity">
+          <div class="ab-profile-name">ASHFALL PLAYER</div>
+          <div class="ab-profile-sub">GUEST ACCOUNT · SAVED ON THIS DEVICE</div>
+          <div class="ab-profile-rank"><span id="abProfileRankLogo">🥉</span><span id="abProfileRankName">BRONZE</span><b id="abProfileRating">1000 RP</b></div>
+        </div>
+      </div>
+      <div class="ab-profile-record">
+        <div><strong id="abProfileWins">0</strong><span>WINS</span></div>
+        <div><strong id="abProfileLosses">0</strong><span>LOSSES</span></div>
+        <div><strong id="abProfileMatches">0</strong><span>MATCHES</span></div>
+      </div>
+      <div class="ab-profile-most">
+        <span class="ab-profile-section-label">MOST PLAYED CHARACTER</span>
+        <div class="ab-profile-most-row"><canvas id="abProfileMostAvatar" width="88" height="88"></canvas><div><strong id="abProfileMostName">REN</strong><small id="abProfileMostCount">0 MATCHES</small></div></div>
+      </div>
+      <div class="ab-profile-section-label">CHOOSE YOUR PROFILE PICTURE</div>
+      <div id="abProfileCharacterGrid" class="ab-profile-character-grid"></div>
+      <div id="abProfileStatus" class="ab-profile-status" aria-live="polite"></div>
     </div>
   </div>
 
@@ -3082,6 +3146,7 @@ function startMatch(o1,o2){
   const ids=Object.keys(CHARS).filter(i=>i!==G.pick);
   const id2=o2||((G.pick2!=='rand'&&G.pick2!==G.pick)?G.pick2:ids[Math.floor(Math.random()*ids.length)]);
   G.p1=mk(o1||G.pick,300,1,'p1');G.p2=mk(id2,660,-1,'p2');
+  if(window.ASHFALL_PROFILE&&typeof window.ASHFALL_PROFILE.recordCharacter==='function')window.ASHFALL_PROFILE.recordCharacter(o1||G.pick||'ren');
   if(G.mode==='cpu')G.p2.ai={lv:LEVELS[G.lvl],cd:40,act:'',low:false,queue:[]};
   G.round=1;G.sim=0;pend.p1=pend.p2=0;G.koRound=false;ANN.newMatch();PRES.reset();startRound();
   document.getElementById('menu').hidden=true;
@@ -10309,6 +10374,11 @@ function drawActiveUIPreviews() {
 }
 
 window.AB_UI = AB_UI;
+window.ASHFALL_PROFILE_BRIDGE = {
+  characters() { return Object.keys(CHARS).map(id => ({id, name:CHARS[id].name || id.toUpperCase()})); },
+  drawPortrait(id, canvas) { if (canvas && CHARS[id]) drawHero(id, canvas, {bare:true,scale:0.48}); }
+};
+
 window.ASHFALL_RANKED_BRIDGE = {
   enterRoom(match, userId) {
     G.pick = AB_UI.cpu.p1 || 'ren';
