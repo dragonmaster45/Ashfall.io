@@ -10339,8 +10339,15 @@ setInterval(function(){
 
 <style id="afAuthStyles">
 #afAuthRoot{position:fixed!important;top:max(12px,env(safe-area-inset-top,0px))!important;right:max(12px,env(safe-area-inset-right,0px))!important;left:auto!important;bottom:auto!important;z-index:2147483647!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;transform:none!important;clip-path:none!important;font:500 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
-#afAuthOpen{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(12,14,20,.88);color:#fff;padding:10px 15px;cursor:pointer;box-shadow:0 6px 24px #0005;backdrop-filter:blur(12px)}
+#afAuthOpen{display:flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(12,14,20,.9);color:#fff;padding:7px 12px;cursor:pointer;box-shadow:0 6px 24px #0005;backdrop-filter:blur(12px)}
 #afAuthOpen:hover{background:#242936}
+#afAuthAvatar{width:30px;height:30px;border-radius:50%;object-fit:cover;border:2px solid #35d477;display:none}
+#afAuthOpen.af-signed-in{border-color:rgba(53,212,119,.7)}
+#afAuthLabel{font-weight:650}
+#afAuthTick{display:none;color:#35d477;font-size:17px;font-weight:900;line-height:1}
+#afAuthOpen.af-signed-in #afAuthAvatar{display:block}
+#afAuthOpen.af-signed-in #afAuthTick{display:inline}
+#afAuthOpen.af-signed-in #afAuthLabel{max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #afAuthShade{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px}
 #afAuthShade.af-open{display:flex}
 #afAuthCard{width:min(360px,100%);background:#11151e;color:#f4f6fb;border:1px solid #343b4b;border-radius:18px;padding:22px;box-shadow:0 24px 80px #0009}
@@ -10352,10 +10359,14 @@ setInterval(function(){
 #afAuthClose{float:right;background:transparent;border:0;color:#aeb8ca;font-size:22px;cursor:pointer}
 #afAuthStatus{margin-top:13px;font-size:12px;color:#c6d0e0;min-height:18px;overflow-wrap:anywhere}
 #afAuthEmail{font-size:12px;color:#dce4f2;margin:12px 0 0;overflow-wrap:anywhere}
-@media(max-width:600px){#afAuthRoot{top:8px;right:8px}#afAuthOpen{padding:8px 12px;font-size:12px}}
+@media(max-width:600px){#afAuthRoot{top:8px;right:8px}#afAuthOpen{padding:6px 9px;font-size:12px}#afAuthAvatar{width:27px;height:27px}}
 </style>
 <div id="afAuthRoot">
-  <button id="afAuthOpen" type="button">Sign in</button>
+  <button id="afAuthOpen" type="button" aria-label="Sign in">
+    <img id="afAuthAvatar" alt="Google profile picture">
+    <span id="afAuthLabel">Sign in</span>
+    <span id="afAuthTick" aria-label="Verified sign-in" title="Signed in">✓</span>
+  </button>
 </div>
 <div id="afAuthShade" role="dialog" aria-modal="true" aria-labelledby="afAuthTitle">
   <div id="afAuthCard">
@@ -10374,6 +10385,8 @@ const SUPABASE_URL = 'https://mwskohyjgvjevieazwzc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_eFG7r3ym0Blwh-GUhpkUUw_Wr6PaHXr';
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 const openBtn = document.getElementById('afAuthOpen');
+const authLabel = document.getElementById('afAuthLabel');
+const avatarEl = document.getElementById('afAuthAvatar');
 const shade = document.getElementById('afAuthShade');
 const closeBtn = document.getElementById('afAuthClose');
 const googleBtn = document.getElementById('afGoogleBtn');
@@ -10384,7 +10397,18 @@ function showModal(){shade.classList.add('af-open');}
 function hideModal(){shade.classList.remove('af-open');}
 function renderSession(session){
   const user = session && session.user;
-  openBtn.textContent = user ? 'Account' : 'Sign in';
+  const metadata = user && user.user_metadata ? user.user_metadata : {};
+  const avatarUrl = metadata.avatar_url || metadata.picture || '';
+  authLabel.textContent = user ? (metadata.full_name || metadata.name || 'Account') : 'Sign in';
+  openBtn.classList.toggle('af-signed-in', !!user);
+  openBtn.setAttribute('aria-label', user ? 'Signed in as ' + (user.email || 'Google user') : 'Sign in');
+  if (user && avatarUrl) {
+    avatarEl.src = avatarUrl;
+    avatarEl.alt = (metadata.full_name || metadata.name || 'Google') + ' profile picture';
+    avatarEl.onerror = () => { avatarEl.removeAttribute('src'); };
+  } else {
+    avatarEl.removeAttribute('src');
+  }
   googleBtn.style.display = user ? 'none' : 'block';
   signOutBtn.style.display = user ? 'block' : 'none';
   emailEl.textContent = user ? (user.email || 'Signed in') : '';
