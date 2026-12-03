@@ -1,7 +1,7 @@
 <!doctype html>
 <html>
 <head>
-<meta charset="utf-8"><link rel="icon" type="image/jpeg" href="ashfall-logo.jpg">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#070509">
 <meta name="mobile-web-app-capable" content="yes">
@@ -855,8 +855,8 @@ html,body{overscroll-behavior:none}
 
 .ab-mode-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: clamp(12px, 2.4vw, 28px);
+  grid-template-columns: repeat(2, minmax(280px, 420px));
+  gap: clamp(20px, 4vw, 44px);
   justify-content: center;
   align-content: center;
   flex: 1;
@@ -886,63 +886,6 @@ html,body{overscroll-behavior:none}
   border-color: #00d0ff;
   box-shadow: 0 0 35px rgba(0, 208, 255, 0.45), inset 0 0 25px rgba(0, 208, 255, 0.15);
 }
-
-/* PLAYER PROFILE */
-.ab-profile-id{font:800 12px var(--ab-font-body);letter-spacing:.14em;color:#ffcf52}
-.ab-profile-name-editor{padding:10px 12px;background:#100b17;border:1px solid #30243b;display:grid;gap:7px}
-.ab-profile-name-editor label{font:800 12px var(--ab-font-display);letter-spacing:.14em;color:#a99caf}
-.ab-profile-name-editor label span{color:#ffcf52;margin-left:6px}
-.ab-profile-name-edit-row{display:flex;gap:8px}
-.ab-profile-name-edit-row input{flex:1;min-width:0;background:#09060f;border:1px solid #55445f;color:#fff;padding:9px 10px;font:700 16px var(--ab-font-body);outline:none}
-.ab-profile-name-edit-row input:focus{border-color:#ffcf52}
-.ab-profile-name-edit-row .ab-btn{white-space:nowrap}
-@media(max-width:420px){.ab-profile-name-edit-row{flex-direction:column}}
-.ab-screen-mode .ab-screen-header{position:relative;padding-right:76px;min-height:66px}
-.ab-profile-trigger{position:absolute;right:clamp(8px,2vw,18px);top:2px;width:58px;height:58px;padding:3px;border:2px solid #d8a83c;border-radius:50%;background:#100b16;cursor:pointer;box-shadow:0 0 18px rgba(229,173,53,.28);z-index:5}
-.ab-profile-trigger canvas{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.ab-profile-trigger-dot{position:absolute;width:11px;height:11px;right:0;bottom:1px;border-radius:50%;background:#42d982;border:2px solid #0b0710}
-.ab-profile-modal{z-index:10020;overflow:auto}
-.ab-profile-content{width:min(94vw,720px);max-height:92vh;overflow:auto;padding:clamp(14px,3vw,24px);display:flex;flex-direction:column;gap:14px}
-.ab-profile-summary{display:flex;align-items:center;gap:18px;padding:14px;background:linear-gradient(120deg,rgba(229,173,53,.13),rgba(15,10,22,.95));border:1px solid rgba(229,173,53,.3)}
-.ab-profile-summary>canvas{width:104px;height:104px;flex:0 0 104px;border-radius:50%;border:2px solid #d5a33b;background:#09060d}
-.ab-profile-identity{display:flex;flex-direction:column;gap:6px;min-width:0}
-.ab-profile-name{font:900 28px/1 var(--ab-font-display);letter-spacing:.08em;color:#fff}
-.ab-profile-sub{font:700 11px var(--ab-font-body);letter-spacing:.12em;color:var(--ab-muted,#9b91a6)}
-.ab-profile-rank{display:flex;align-items:center;gap:8px;color:#ffdc79;font:900 14px var(--ab-font-display);letter-spacing:.08em;flex-wrap:wrap}
-.ab-profile-rank span{font-size:22px}.ab-profile-rank b{padding:4px 8px;background:rgba(229,173,53,.12);border:1px solid rgba(229,173,53,.3)}
-.ab-profile-record{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.ab-profile-record>div{padding:12px 6px;text-align:center;background:#100b17;border:1px solid #30243b;display:flex;flex-direction:column;gap:3px}
-.ab-profile-record strong{font:900 30px/1 var(--ab-font-display);color:#fff}
-.ab-profile-record span,.ab-profile-section-label{font:800 12px var(--ab-font-display);letter-spacing:.16em;color:#a99caf}
-.ab-profile-most{padding:10px 12px;background:#100b17;border:1px solid #30243b;display:grid;gap:8px}
-.ab-profile-most-row{display:flex;align-items:center;gap:12px}
-.ab-profile-most-row canvas{width:58px;height:58px;border-radius:50%;border:1px solid #8b6a2a;background:#08050d}
-.ab-profile-most-row strong{display:block;font:900 22px var(--ab-font-display);color:#ffcf52}
-.ab-profile-most-row small{display:block;color:#a99caf;font:700 11px var(--ab-font-body);letter-spacing:.1em}
-.ab-profile-character-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:7px}
-.ab-profile-char{padding:6px 4px;background:#100b17;border:1px solid #30243b;color:#eee;display:grid;justify-items:center;gap:4px;cursor:pointer;min-width:0}
-.ab-profile-char canvas{width:54px;height:54px;border-radius:50%;border:1px solid #55445f;background:#08050d}
-.ab-profile-char span{font:800 11px var(--ab-font-display);letter-spacing:.06em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
-.ab-profile-char.selected{border-color:#ffcf52;box-shadow:0 0 12px rgba(255,207,82,.25)}
-.ab-profile-status{min-height:16px;color:#d9c99f;font:700 12px var(--ab-font-body);text-align:center}
-.ab-friends-panel{display:grid;gap:10px;padding:12px;background:#0d0913;border:1px solid #34263e}
-.ab-friends-title{font:900 17px var(--ab-font-display);letter-spacing:.12em;color:#ffcf52}
-.ab-friends-add{display:flex;gap:8px;flex-wrap:wrap}
-.ab-friends-add input{flex:1;min-width:150px;background:#08060c;border:1px solid #51415e;color:#fff;padding:10px;font:700 14px var(--ab-font-body);letter-spacing:.08em}
-.ab-friends-list{display:grid;gap:6px}
-.ab-friend-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;background:#171020;border:1px solid #30243b;font:700 13px var(--ab-font-body)}
-.ab-friend-row small{display:block;color:#a99caf;font-size:10px;letter-spacing:.08em}
-.ab-friend-actions{display:flex;gap:5px}
-.ab-friend-actions button{padding:5px 8px;font:800 11px var(--ab-font-display);cursor:pointer;color:#fff;background:#251a30;border:1px solid #6b5579}
-.ab-friends-empty{color:#8f849b;font:700 12px var(--ab-font-body)}
-
-@media(max-width:520px){.ab-profile-summary>canvas{width:76px;height:76px;flex-basis:76px}.ab-profile-name{font-size:22px}.ab-profile-character-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
-.ab-mode-ranked {border-color:#9a7627;background:linear-gradient(160deg,rgba(55,39,8,.92),rgba(12,8,18,.98));}
-.ab-mode-ranked:hover {border-color:#ffcf52;box-shadow:0 0 35px rgba(229,173,53,.4),inset 0 0 25px rgba(229,173,53,.12);}
-.ab-mode-ranked .ab-mode-badge {background:rgba(229,173,53,.15);border-color:rgba(255,207,82,.45);color:#ffdc79;}
-.ab-mode-ranked .ab-mode-avatar-wrap {background:radial-gradient(circle,rgba(229,173,53,.22),transparent 70%);border-color:rgba(255,207,82,.45);}
-.ab-avatar-ranked {width:90px;height:90px;display:grid;place-items:center;font:900 76px/1 var(--ab-font-display);color:#ffcf52;text-shadow:0 0 18px rgba(255,207,82,.75);}
-@media(max-width:760px){.ab-mode-cards{grid-template-columns:1fr;gap:12px;}.ab-card-mode{padding:18px 16px;}.ab-mode-avatar-wrap{width:82px;height:82px;margin:8px 0 12px;}.ab-avatar-ranked{font-size:56px;width:66px;height:66px;}}
 
 .ab-mode-badge {
   position: absolute;
@@ -2107,117 +2050,6 @@ body.playing .pad{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-a
 body.playing .pad button{pointer-events:auto;opacity:.6;background:rgba(18,12,26,.72);box-shadow:none}
 body.playing .pad button.on{opacity:1}
 body.playing .dpad,body.playing .face{pointer-events:none}
-
-/* ===== ASHFALL LOBBY REDESIGN: battle-royale inspired, original identity ===== */
-#ashfallUI{
-  --ab-lobby-gold:#f6c75b;--ab-lobby-orange:#ff6a24;--ab-lobby-panel:rgba(12,13,19,.88);
-  background:#07090d;
-}
-.ab-bg-layer{
-  background:
-    radial-gradient(ellipse at 72% 42%,rgba(174,58,24,.24),transparent 36%),
-    radial-gradient(ellipse at 18% 15%,rgba(40,74,101,.2),transparent 34%),
-    linear-gradient(115deg,#090b11 0%,#151019 52%,#090a0f 100%);
-}
-.ab-moon{left:auto;right:13%;top:8%;width:min(390px,42vw);height:min(390px,42vw);opacity:.34;background:radial-gradient(circle,#ffb04c 0%,#b53a1b 48%,transparent 72%);box-shadow:0 0 110px rgba(255,107,36,.34)}
-.ab-scanlines{opacity:.12}
-.ab-screen{padding:clamp(16px,2.6vh,30px) clamp(18px,4vw,58px)}
-.ab-screen-header{border-bottom:1px solid rgba(246,199,91,.24);padding-bottom:12px}
-.ab-header-title{font-size:clamp(23px,3.4vw,34px);letter-spacing:.16em}
-.ab-header-title span{color:var(--ab-lobby-gold)}
-.ab-btn{
-  border-radius:2px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
-  letter-spacing:.14em;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
-}
-.ab-btn-primary{background:linear-gradient(110deg,#ff7a25,#e53a18);border-color:#ffc16a;box-shadow:0 8px 28px rgba(239,76,26,.28)}
-.ab-btn-primary:hover{filter:brightness(1.15);box-shadow:0 10px 34px rgba(239,76,26,.42)}
-.ab-btn-dark{background:rgba(10,13,20,.9);border-color:rgba(255,255,255,.16)}
-.ab-screen-main{
-  align-items:center;justify-content:space-between;gap:2vw;padding:clamp(18px,4vh,42px) clamp(22px,5vw,72px);
-  background:linear-gradient(90deg,rgba(4,6,10,.82) 0%,rgba(4,6,10,.28) 48%,rgba(4,6,10,.08) 100%);
-}
-.ab-screen-main::before{
-  content:"ASHFALL OPERATIONS  /  FIGHTER ACCESS";
-  position:absolute;left:clamp(22px,5vw,72px);top:clamp(18px,3vh,34px);
-  color:rgba(246,199,91,.8);font:800 11px var(--ab-font-body);letter-spacing:.28em;
-}
-.ab-screen-main::after{
-  content:"SEASON 01  •  THE EMBER RISES";
-  position:absolute;right:clamp(22px,5vw,72px);bottom:22px;
-  color:rgba(255,255,255,.55);font:700 10px var(--ab-font-body);letter-spacing:.24em;
-}
-.ab-main-hero{flex:1.2;max-width:none;align-self:stretch;align-items:flex-end;justify-content:center;min-width:0}
-.ab-main-hero-canvas{
-  max-width:min(55vw,650px);max-height:88vh;width:100%;
-  filter:drop-shadow(0 14px 38px rgba(0,0,0,.8)) drop-shadow(0 0 28px rgba(255,91,35,.3));
-  -webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,#000 88%,transparent 100%);
-}
-.ab-main-center{
-  flex:0 0 min(38%,470px);max-width:470px;align-items:flex-start;text-align:left;
-  padding-top:clamp(48px,10vh,110px);margin-right:auto;
-}
-.ab-title-box{margin-bottom:clamp(22px,4vh,42px)}
-.ab-game-title{font-size:clamp(56px,8.4vw,112px);line-height:.8;letter-spacing:.025em;text-shadow:0 8px 28px #000}
-.ab-game-title span{background:linear-gradient(180deg,#ffd77b,#f15a24 72%,#9d1d12);-webkit-background-clip:text}
-.ab-game-tagline{font-size:clamp(11px,1.2vw,15px);letter-spacing:.24em;color:#f6c75b;text-align:left}
-.ab-main-actions{max-width:340px;align-items:stretch;gap:10px}
-#abBtnStartGame{min-height:64px;font-size:clamp(21px,2.3vw,30px);letter-spacing:.2em;box-shadow:0 8px 30px rgba(244,83,27,.36)}
-#abBtnExit{align-self:flex-start;min-width:130px;min-height:38px;opacity:.72}
-.ab-screen-mode{background:linear-gradient(100deg,rgba(5,7,11,.76),rgba(8,9,14,.38))}
-.ab-screen-mode .ab-screen-header{min-height:76px}
-.ab-screen-mode .ab-header-title{font-size:clamp(26px,4vw,40px)}
-.ab-profile-trigger{width:64px;height:64px;border:2px solid var(--ab-lobby-gold);background:#0b0d12;box-shadow:0 0 0 5px rgba(246,199,91,.08),0 0 26px rgba(246,199,91,.2)}
-.ab-mode-cards{gap:clamp(12px,2vw,26px);align-items:stretch}
-.ab-card-mode{
-  min-height:clamp(260px,42vh,390px);justify-content:flex-end;align-items:flex-start;text-align:left;
-  padding:clamp(18px,2.5vw,32px);border:1px solid rgba(255,255,255,.16);
-  background:linear-gradient(180deg,rgba(13,15,21,.18),rgba(7,9,14,.96)),radial-gradient(circle at 75% 20%,rgba(255,125,43,.25),transparent 45%);
-  box-shadow:0 18px 42px rgba(0,0,0,.35);border-radius:2px;
-}
-.ab-card-mode::after{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
-.ab-card-mode:hover{transform:translateY(-5px);border-color:var(--ab-lobby-gold);box-shadow:0 18px 46px rgba(0,0,0,.55),0 0 25px rgba(246,199,91,.13)}
-.ab-mode-ranked{background:linear-gradient(180deg,rgba(12,14,20,.12),rgba(7,9,14,.97)),radial-gradient(circle at 70% 20%,rgba(229,173,53,.3),transparent 48%)}
-.ab-mode-multi{background:linear-gradient(180deg,rgba(12,14,20,.12),rgba(7,9,14,.97)),radial-gradient(circle at 70% 20%,rgba(0,168,214,.25),transparent 48%)}
-.ab-mode-avatar-wrap{align-self:center;margin:0 0 auto;width:clamp(88px,12vw,150px);height:clamp(88px,12vw,150px);background:rgba(0,0,0,.25);border-color:rgba(246,199,91,.25)}
-.ab-mode-title{font-size:clamp(26px,3vw,38px);letter-spacing:.12em}
-.ab-mode-desc{max-width:260px;text-align:left;color:#c5c0c8;font-size:15px}
-.ab-mode-badge{top:18px;left:18px;right:auto;background:rgba(0,0,0,.45);border-color:rgba(246,199,91,.42);color:#ffdb8a}
-.ab-screen-footer{margin-top:14px}
-.ab-btn-back{background:rgba(8,10,15,.82);border-color:rgba(255,255,255,.2)}
-/* Carry the same lobby visual language into setup, roster and online screens. */
-.ab-screen:not(.ab-screen-main):not(.ab-screen-mode){background:linear-gradient(120deg,rgba(5,7,11,.78),rgba(10,10,15,.52))}
-.ab-cpu-setup-grid,.ab-preview-card,.ab-ctrl-block,.ab-mp-card,.ab-invite,.ab-profile-summary,.ab-profile-record>div{
-  border-radius:2px;
-}
-.ab-col-heading,.ab-ctrl-heading,.ab-cpu-heading-label{color:#f6c75b;letter-spacing:.2em}
-.ab-roster-grid,.ab-select-modal-grid,.ab-profile-character-grid{scrollbar-color:#9b622b #11131a}
-.ab-friends-panel{background:rgba(8,10,15,.8);border-color:rgba(246,199,91,.22)}
-@media(max-width:760px){
-  .ab-screen-main{padding:54px 18px 24px;gap:0;justify-content:flex-end}
-  .ab-main-hero{position:absolute;inset:4% -12% 4% 20%;max-width:none;opacity:.78;align-items:center;justify-content:flex-end}
-  .ab-main-hero-canvas{max-width:100%;max-height:78vh;width:auto;height:100%}
-  .ab-main-center{flex:0 0 auto;width:min(78%,390px);padding:0 0 5vh;max-width:390px}
-  .ab-game-title{font-size:clamp(58px,15vw,90px)}
-  .ab-title-box{margin-bottom:22px}
-  .ab-main-actions{max-width:280px}
-  #abBtnStartGame{min-height:58px}
-  .ab-screen-main::after{right:18px;bottom:12px;font-size:8px}
-  .ab-screen-mode{padding:16px 16px 22px}
-  .ab-mode-cards{grid-template-columns:1fr;gap:10px;align-content:center}
-  .ab-card-mode{min-height:112px;padding:14px 16px 14px 112px;justify-content:center}
-  .ab-mode-avatar-wrap{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:78px;height:78px;margin:0}
-  .ab-avatar-cpu,.ab-avatar-multi{width:54px;height:54px}
-  .ab-avatar-ranked{font-size:44px}
-  .ab-mode-title{font-size:25px;margin:0 0 3px}
-  .ab-mode-desc{font-size:12px;margin:0}
-  .ab-mode-badge{top:8px;left:auto;right:10px;font-size:9px;padding:3px 7px}
-  .ab-screen-mode .ab-screen-header{min-height:62px;margin-bottom:10px}
-  .ab-profile-trigger{width:50px;height:50px}
-}
-@media(prefers-reduced-motion:reduce){
-  .ab-screen,.ab-btn,.ab-card-mode{transition:none!important}
-}
-
 </style>
 </head>
 <body>
@@ -2350,10 +2182,6 @@ body.playing .dpad,body.playing .face{pointer-events:none}
   <div id="abScreenMode" class="ab-screen ab-screen-mode">
     <div class="ab-screen-header">
       <div class="ab-header-title"><span>&#9876;</span> SELECT MODE</div>
-      <button type="button" id="abBtnOpenProfile" class="ab-profile-trigger" aria-label="Open player profile" title="Player profile">
-        <canvas id="abProfileAvatar" width="88" height="88"></canvas>
-        <span class="ab-profile-trigger-dot"></span>
-      </button>
     </div>
     <div class="ab-mode-cards">
       <!-- CPU Mode Card -->
@@ -2364,15 +2192,6 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         </div>
         <h2 class="ab-mode-title">CPU</h2>
         <p class="ab-mode-desc">Fight against AI</p>
-      </div>
-      <!-- Ranked Mode Card -->
-      <div class="ab-card-mode ab-mode-ranked" id="abCardModeRanked" onclick="window.AB_UI.selectRankedMode()">
-        <div class="ab-mode-badge">&#127942; RANKED</div>
-        <div class="ab-mode-avatar-wrap">
-          <div class="ab-avatar-ranked">&#9733;</div>
-        </div>
-        <h2 class="ab-mode-title">RANK MATCH</h2>
-        <p class="ab-mode-desc">Find a ranked opponent and climb the leaderboard</p>
       </div>
       <!-- Multiplayer Mode Card -->
       <div class="ab-card-mode ab-mode-multi" id="abCardModeMulti" onclick="window.AB_UI.selectMultiMode()">
@@ -2504,9 +2323,6 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         <span>&#128279;</span> JOIN GAME
       </button>
       <button type="button" id="abBtnQuickMatch" class="ab-mp-link">or find a random opponent</button>
-      <button type="button" id="abBtnRankedMatch" class="ab-mp-link" style="color:#ffcf52">RANKED QUICK MATCH</button>
-      <div id="abRankedStatus" style="display:none;color:#d8c9a0;font-size:13px;text-align:center;padding:6px 0" aria-live="polite"></div>
-      <button type="button" id="abBtnCancelRanked" class="ab-mp-link" style="display:none">CANCEL RANKED SEARCH</button>
       <button type="button" id="abBtnMpJoinBack" class="ab-mp-link">&#8592; Back to options</button>
     </div>
   </div>
@@ -2673,56 +2489,6 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         <!-- Right: 19 Characters Roster Grid -->
         <div class="ab-select-modal-grid" id="abModalRosterGrid"></div>
       </div>
-    </div>
-  </div>
-
-  <!-- PLAYER PROFILE: persistent guest identity, selected fighter portrait, ranked record -->
-  <div id="abProfileModal" class="ab-modal ab-profile-modal" aria-hidden="true">
-    <div class="ab-modal-content ab-profile-content">
-      <div class="ab-screen-header">
-        <div class="ab-header-title"><span>&#128100;</span> PLAYER PROFILE</div>
-        <button type="button" id="abBtnCloseProfile" class="ab-btn ab-btn-back">✕ CLOSE</button>
-      </div>
-      <div class="ab-profile-summary">
-        <canvas id="abProfileLargeAvatar" width="180" height="180"></canvas>
-        <div class="ab-profile-identity">
-          <div class="ab-profile-name" id="abProfileDisplayName">PLAYER</div>
-          <div class="ab-profile-id" id="abProfilePlayerId">PLAYER ID: —</div>
-          <div class="ab-profile-sub">GUEST ACCOUNT · SAVED ON THIS DEVICE</div>
-          <div class="ab-profile-rank"><span id="abProfileRankLogo">🥉</span><span id="abProfileRankName">BRONZE</span><b id="abProfileRating">1000 RP</b></div>
-        </div>
-      </div>
-      <div class="ab-profile-name-editor">
-        <label for="abProfileNameInput">PLAYER NAME <span>MAX 14 CHARACTERS</span></label>
-        <div class="ab-profile-name-edit-row">
-          <input id="abProfileNameInput" type="text" maxlength="14" minlength="1" autocomplete="nickname" placeholder="Enter player name">
-          <button type="button" id="abProfileSaveName" class="ab-btn">SAVE NAME</button>
-        </div>
-      </div>
-      <div class="ab-profile-record">
-        <div><strong id="abProfileWins">0</strong><span>RANKED WINS</span></div>
-        <div><strong id="abProfileLosses">0</strong><span>RANKED LOSSES</span></div>
-        <div><strong id="abProfileMatches">0</strong><span>RANKED MATCHES</span></div>
-      </div>
-      <div class="ab-profile-most">
-        <span class="ab-profile-section-label">MOST PLAYED CHARACTER</span>
-        <div class="ab-profile-most-row"><canvas id="abProfileMostAvatar" width="88" height="88"></canvas><div><strong id="abProfileMostName">REN</strong><small id="abProfileMostCount">0 MATCHES</small></div></div>
-      </div>
-      <div class="ab-profile-section-label">CHOOSE YOUR PROFILE PICTURE</div>
-      <div id="abProfileCharacterGrid" class="ab-profile-character-grid"></div>
-      <section class="ab-friends-panel" aria-label="Friends">
-        <div class="ab-friends-title">FRIENDS</div>
-        <div class="ab-friends-add">
-          <input id="abFriendIdInput" type="text" maxlength="16" placeholder="ENTER PLAYER ID · ASH-XXXXXXXX" autocomplete="off" spellcheck="false">
-          <button type="button" id="abFriendAddBtn" class="ab-btn">ADD FRIEND</button>
-        </div>
-        <div class="ab-friends-title">FRIEND REQUESTS</div>
-        <div id="abFriendIncoming" class="ab-friends-list"><div class="ab-friends-empty">Loading requests…</div></div>
-        <div class="ab-friends-title">YOUR FRIENDS</div>
-        <div id="abFriendList" class="ab-friends-list"><div class="ab-friends-empty">Loading friends…</div></div>
-        <div id="abFriendStatus" class="ab-profile-status" aria-live="polite"></div>
-      </section>
-      <div id="abProfileStatus" class="ab-profile-status" aria-live="polite"></div>
     </div>
   </div>
 
@@ -3298,7 +3064,6 @@ function startMatch(o1,o2){
   const ids=Object.keys(CHARS).filter(i=>i!==G.pick);
   const id2=o2||((G.pick2!=='rand'&&G.pick2!==G.pick)?G.pick2:ids[Math.floor(Math.random()*ids.length)]);
   G.p1=mk(o1||G.pick,300,1,'p1');G.p2=mk(id2,660,-1,'p2');
-  if(window.ASHFALL_PROFILE&&typeof window.ASHFALL_PROFILE.recordCharacter==='function')window.ASHFALL_PROFILE.recordCharacter(o1||G.pick||'ren');
   if(G.mode==='cpu')G.p2.ai={lv:LEVELS[G.lvl],cd:40,act:'',low:false,queue:[]};
   G.round=1;G.sim=0;pend.p1=pend.p2=0;G.koRound=false;ANN.newMatch();PRES.reset();startRound();
   document.getElementById('menu').hidden=true;
@@ -3815,10 +3580,6 @@ const PRES={
 ANN.init();
 
 function showResult(w){
-  if(G.mode==='online'&&NET.rankMatchId&&window.ASHFALL_RANKED&&typeof window.ASHFALL_RANKED.reportResult==='function'){
-    const winnerId=w.pl===NET.me?NET.rankPlayerId:NET.rankOpponentId;
-    window.ASHFALL_RANKED.reportResult(winnerId||null).catch(()=>{});
-  }
   const cpuWin=G.mode==='cpu'&&w.pl==='p2';
   const t=document.getElementById('resTitle');
   t.textContent=(G.mode==='cpu'?(cpuWin?'CPU wins':'You win'):(G.mode==='online'?(w.pl===NET.me?'You win':'Your friend wins'):'Player '+(w.pl==='p1'?'1':'2')+' wins'));
@@ -5591,20 +5352,9 @@ function tick(){
   for(const f of [G.p1,G.p2]){if(!f.ai)applyInput(f,ib?ib[f.pl]:sample(f.pl));}
   G.sim++;
   if(NET.active)netCheck();
-  if(G.cine){
-  G.cine.t++;
-  if(G.cine.t>=G.cine.len)G.cine=null;
-  if(!NET.active)return;
-  }
-  if(G.hitstop>0){
-  G.hitstop--;
-  if(!NET.active)return;
-}
-if(G.slow>0){
-  G.slow--;
-  if(!NET.active&&G.sim%3)return;
-}
-  
+  if(G.cine){G.cine.t++;if(G.cine.t>=G.cine.len)G.cine=null;return;}
+  if(G.hitstop>0){G.hitstop--;return;}
+  if(G.slow>0){G.slow--;if(G.sim%3)return;}
   const a=G.p1,b=G.p2,live=G.state==='fight';
   for(const f of [a,b]){
     const o=f===a?b:a;
@@ -8890,7 +8640,7 @@ function netCleanup(){
   for(const u of NET.subs){try{u();}catch(_){}}
   NET.subs=[];
   if(NET.room){try{NET.room.emit('lob',{t:'bye'}).catch(()=>{});}catch(_){}try{NET.room.leave();}catch(_){}}
-  NET.room=null;NET.active=false;NET.lobby=false;NET.ready=false;NET.peerReady=false;NET.peer=null;NET.host=false;NET.startMsg=null;NET.rankMatchId=null;NET.rankOpponentId=null;NET.rankPlayerId=null;NET.rankTier=null;
+  NET.room=null;NET.active=false;NET.lobby=false;NET.ready=false;NET.peerReady=false;NET.peer=null;NET.host=false;NET.startMsg=null;
   $('netBar').hidden=true;
 }
 function netLeave(){netCleanup();}
@@ -10109,15 +9859,6 @@ const AB_UI = {
     this.showScreen('abScreenOnlineSetup');
   },
 
-  selectRankedMode() {
-    abPlaySfx('select');
-    G.mode = 'online';
-    this.setMpView('join');
-    this.showScreen('abScreenOnlineSetup');
-    // Reuse the existing ranked matchmaking flow and its status/cancel UI.
-    setTimeout(() => document.getElementById('abBtnRankedMatch')?.click(), 180);
-  },
-
   startCpuFight() {
     abPlaySfx('start');
     G.mode = 'cpu';
@@ -10526,37 +10267,6 @@ function drawActiveUIPreviews() {
 }
 
 window.AB_UI = AB_UI;
-window.ASHFALL_PROFILE_BRIDGE = {
-  characters() { return Object.keys(CHARS).map(id => ({id, name:CHARS[id].name || id.toUpperCase()})); },
-  drawPortrait(id, canvas) { if (canvas && CHARS[id]) drawHero(id, canvas, {bare:true,scale:0.48}); }
-};
-
-window.ASHFALL_RANKED_BRIDGE = {
-  enterRoom(match, userId) {
-    G.pick = AB_UI.cpu.p1 || 'ren';
-    G.mode = 'online';
-    if (!openRoom(match.room_code, !!match.is_host)) return false;
-    NET.lobby = true; NET.ready = false; NET.peerReady = false;
-    NET.sel = G.pick;
-    NET.rankMatchId = match.match_id;
-    NET.rankOpponentId = match.opponent_id;
-    NET.rankPlayerId = userId;
-    NET.rankTier = match.tier || 'bronze';
-    if (!NET.host) startHello();
-    AB_UI.showScreen('abScreenMultiLobby');
-    AB_UI.updateOnlineViews();
-    abToast('Ranked opponent found! Get ready.');
-    return true;
-  },
-  startBot() {
-    NET.rankMatchId = null; NET.rankOpponentId = null; NET.rankPlayerId = null;
-    G.mode = 'cpu';
-    G.lvl = 'normal';
-    AB_UI.cpu.cpu = AB_UI.cpu.cpu || 'gorov';
-    AB_UI.startCpuFight();
-    abToast('BRONZE BOT MATCH — no rating change.');
-  }
-};
 
   if (typeof AB_UI !== 'undefined') {
     window.AB_UI = AB_UI;
@@ -10615,293 +10325,5 @@ setInterval(function(){
   fit();
 })();
 </script>
-
-
-
-
-<script type="module" id="ashfallRankedModule">
-import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
-const supabase = createClient(
-  'https://mwskohyjgvjevieazwzc.supabase.co',
-  'sb_publishable_eFG7r3ym0Blwh-gUhpkUUw_Wr6PaHXr'
-);
-const statusEl = document.getElementById('abRankedStatus');
-const startBtn = document.getElementById('abBtnRankedMatch');
-const cancelBtn = document.getElementById('abBtnCancelRanked');
-let searching = false, pollTimer = 0, searchStarted = 0, currentUser = null, activeMatchId = null;
-function status(message, visible=true) {
-  if (!statusEl) return;
-  statusEl.textContent = message;
-  statusEl.style.display = visible ? 'block' : 'none';
-}
-async function ensureGuest() {
-  const {data: existing, error: sessionError} = await supabase.auth.getSession();
-  if (sessionError) throw sessionError;
-  if (existing.session?.user) return existing.session.user;
-  const {data, error} = await supabase.auth.signInAnonymously();
-  if (error) throw error;
-  return data.user;
-}
-function stopSearchUI() {
-  searching = false;
-  clearInterval(pollTimer); pollTimer = 0;
-  if (startBtn) startBtn.disabled = false;
-  if (cancelBtn) cancelBtn.style.display = 'none';
-}
-async function enterMatched(match) {
-  stopSearchUI();
-  status('Opponent found! Connecting...', true);
-  activeMatchId = match.match_id;
-  const bridge = window.ASHFALL_RANKED_BRIDGE;
-  if (!bridge || !bridge.enterRoom(match, currentUser.id)) {
-    await supabase.rpc('ranked_queue_cancel');
-    status('Could not connect to the match room. Please try again.');
-    return;
-  }
-  status('', false);
-}
-async function pollQueue() {
-  if (!searching) return;
-  const {data, error} = await supabase.rpc('ranked_queue_status');
-  if (error) { status('Ranked search connection lost: ' + error.message); return; }
-  if (data?.status === 'matched') { await enterMatched(data); return; }
-  const elapsed = Date.now() - searchStarted;
-  if (elapsed >= 30000 && data?.tier === 'iron') {
-    const {data: cancelError} = await supabase.rpc('ranked_queue_cancel');
-    const {data: finalState, error: finalError} = await supabase.rpc('ranked_queue_status');
-    if (!finalError && finalState?.status === 'matched') { await enterMatched(finalState); return; }
-    stopSearchUI();
-    status('', false);
-    if (window.ASHFALL_RANKED_BRIDGE) window.ASHFALL_RANKED_BRIDGE.startBot();
-    return;
-  }
-  const seconds = Math.max(0, Math.floor((Date.now()-searchStarted)/1000));
-  status(data?.tier === 'iron'
-    ? 'Searching for an Iron opponent… ' + seconds + 's / 30s'
-    : 'Searching for a ' + (data?.tier || 'ranked') + ' opponent… ' + seconds + 's');
-}
-async function startSearch() {
-  if (searching) return;
-  if (startBtn) startBtn.disabled = true;
-  status('Connecting your guest account…');
-  try {
-    currentUser = await ensureGuest();
-    const {data, error} = await supabase.rpc('ranked_queue_join');
-    if (error) throw error;
-    if (data?.status === 'matched') { await enterMatched(data); return; }
-    searching = true;
-    searchStarted = Date.now();
-    if (cancelBtn) cancelBtn.style.display = 'block';
-    status('Searching for a ranked opponent…');
-    pollTimer = setInterval(pollQueue, 2000);
-    await pollQueue();
-  } catch (error) {
-    stopSearchUI();
-    status('Ranked matchmaking error: ' + (error?.message || 'Please try again.'));
-  }
-}
-async function cancelSearch() {
-  if (!searching) return;
-  stopSearchUI();
-  await supabase.rpc('ranked_queue_cancel');
-  status('Ranked search cancelled.', true);
-}
-async function reportResult(winnerId) {
-  if (!activeMatchId) return;
-  const matchId = activeMatchId;
-  const {data, error} = await supabase.rpc('ranked_report_result', {
-    p_match_id: matchId,
-    p_winner: winnerId || null
-  });
-  if (error) throw error;
-  if (data?.status === 'confirmed') {
-    activeMatchId = null;
-    console.info('Ashfall ranked result confirmed:', data);
-  } else {
-    console.info('Ashfall ranked result:', data?.status || 'pending');
-  }
-}
-
-let profileCharacter = 'ren';
-function profileRank(rating) {
-  const tiers = [
-    ['⚔️','IRON'], ['🥉','BRONZE'], ['🥈','SILVER'], ['🥇','GOLD'],
-    ['🏅','PLATINUM'], ['💎','DIAMOND'], ['🟢','ASCENDANT'], ['🔴','IMMORTAL'], ['👑','RADIANT']
-  ];
-  const points = Math.max(0, Number(rating || 1000) - 1000);
-  const tierIndex = Math.min(8, Math.floor(points / 300));
-  const [logo, name] = tiers[tierIndex];
-  const division = tierIndex === 8 ? '' : ' ' + (Math.floor(points / 100) % 3 + 1);
-  return [logo, name + division];
-}
-function drawProfileAvatar(id) {
-  const bridge = window.ASHFALL_PROFILE_BRIDGE;
-  bridge?.drawPortrait(id, document.getElementById('abProfileAvatar'));
-  bridge?.drawPortrait(id, document.getElementById('abProfileLargeAvatar'));
-}
-function profileStatus(message) {
-  const el = document.getElementById('abProfileStatus');
-  if (el) el.textContent = message || '';
-}
-function friendStatus(message) {
-  const el=document.getElementById('abFriendStatus');
-  if(el) el.textContent=message||'';
-}
-function friendRow(name,id,actions=[]) {
-  const row=document.createElement('div'); row.className='ab-friend-row';
-  const info=document.createElement('div'); const strong=document.createElement('strong'); strong.textContent=name||'Player';
-  const small=document.createElement('small'); small.textContent=id||'';
-  info.append(strong,small); row.append(info);
-  if(actions.length){const box=document.createElement('div');box.className='ab-friend-actions';
-    for(const action of actions){const b=document.createElement('button');b.type='button';b.textContent=action.label;b.addEventListener('click',action.run);box.append(b);}
-    row.append(box);
-  }
-  return row;
-}
-async function refreshFriends() {
-  const {data,error}=await supabase.rpc('ashfall_friend_data');
-  if(error) throw error;
-  const incoming=document.getElementById('abFriendIncoming');
-  const friends=document.getElementById('abFriendList');
-  incoming.replaceChildren(); friends.replaceChildren();
-  const requests=data?.incoming||[], list=data?.friends||[];
-  if(!requests.length){const e=document.createElement('div');e.className='ab-friends-empty';e.textContent='No new friend requests.';incoming.append(e);}
-  for(const req of requests){
-    incoming.append(friendRow(req.display_name,req.player_id,[
-      {label:'ACCEPT',run:async()=>{try{friendStatus('Accepting…');const r=await supabase.rpc('ashfall_respond_friend',{p_request_id:req.request_id,p_accept:true});if(r.error)throw r.error;await refreshFriends();friendStatus('Friend added.');}catch(e){friendStatus(e.message||'Could not accept request.');}}},
-      {label:'DECLINE',run:async()=>{try{friendStatus('Declining…');const r=await supabase.rpc('ashfall_respond_friend',{p_request_id:req.request_id,p_accept:false});if(r.error)throw r.error;await refreshFriends();friendStatus('Request declined.');}catch(e){friendStatus(e.message||'Could not decline request.');}}}
-    ]));
-  }
-  if(!list.length){const e=document.createElement('div');e.className='ab-friends-empty';e.textContent='No friends yet — add someone using their Player ID.';friends.append(e);}
-  for(const person of list) friends.append(friendRow(person.display_name,person.player_id));
-  const outgoing=data?.outgoing||[];
-  if(outgoing.length){const label=document.createElement('div');label.className='ab-friends-empty';label.textContent='Pending: '+outgoing.map(x=>x.display_name+' ('+x.player_id+')').join(', ');incoming.append(label);}
-}
-async function addFriendById() {
-  const input=document.getElementById('abFriendIdInput'); const id=(input?.value||'').trim().toUpperCase();
-  if(!/^ASH-[A-F0-9]{8,12}$/.test(id)){friendStatus('Enter a valid Player ID, e.g. ASH-12AB34CD.');return;}
-  try{friendStatus('Sending friend request…');const {data,error}=await supabase.rpc('ashfall_add_friend',{p_player_id:id});if(error)throw error;
-    friendStatus(data?.message||({sent:'Friend request sent.',already_friends:'You are already friends.'}[data?.status]||'Request updated.'));
-    input.value='';await refreshFriends();
-  }catch(e){friendStatus(e.message||'Could not send friend request.');}
-}
-
-async function loadProfile() {
-  profileStatus('Loading profile…');
-  currentUser = await ensureGuest();
-  let {data: profile, error: profileError} = await supabase.from('player_profiles')
-    .select('selected_character,player_id,display_name').eq('user_id', currentUser.id).maybeSingle();
-  if (profileError) throw profileError;
-  if (!profile) {
-    const made = await supabase.from('player_profiles')
-      .upsert({user_id:currentUser.id, selected_character:'ren'}, {onConflict:'user_id'})
-      .select('selected_character,player_id,display_name').single();
-    if (made.error) throw made.error;
-    profile = made.data;
-  }
-  profileCharacter = profile?.selected_character || 'ren';
-  const displayName = profile?.display_name || 'Player';
-  document.getElementById('abProfileDisplayName').textContent = displayName;
-  document.getElementById('abProfilePlayerId').textContent = 'PLAYER ID: ' + (profile?.player_id || 'GENERATING…');
-  document.getElementById('abProfileNameInput').value = displayName;
-  drawProfileAvatar(profileCharacter);
-  const [statsResult, usageResult] = await Promise.all([
-    supabase.from('player_stats').select('rating,wins,losses,matches').eq('user_id',currentUser.id).maybeSingle(),
-    supabase.from('player_character_usage').select('character_id,play_count').eq('user_id',currentUser.id).order('play_count',{ascending:false}).limit(1).maybeSingle()
-  ]);
-  if (statsResult.error) throw statsResult.error;
-  if (usageResult.error) throw usageResult.error;
-  const stats = statsResult.data || {rating:1000,wins:0,losses:0,matches:0};
-  const rating = Number(stats.rating || 1000);
-  const [logo, tier] = profileRank(rating);
-  document.getElementById('abProfileRankLogo').textContent = logo;
-  document.getElementById('abProfileRankName').textContent = tier;
-  document.getElementById('abProfileRating').textContent = rating + ' RP';
-  document.getElementById('abProfileWins').textContent = stats.wins || 0;
-  document.getElementById('abProfileLosses').textContent = stats.losses || 0;
-  document.getElementById('abProfileMatches').textContent = stats.matches || 0;
-  const most = usageResult.data;
-  const mostId = most?.character_id || profileCharacter;
-  const chars = window.ASHFALL_PROFILE_BRIDGE?.characters() || [];
-  const mostName = chars.find(x=>x.id===mostId)?.name || mostId.toUpperCase();
-  document.getElementById('abProfileMostName').textContent = most ? mostName : 'NOT PLAYED YET';
-  document.getElementById('abProfileMostCount').textContent = (most?.play_count || 0) + ' MATCHES';
-  window.ASHFALL_PROFILE_BRIDGE?.drawPortrait(mostId, document.getElementById('abProfileMostAvatar'));
-  const grid = document.getElementById('abProfileCharacterGrid');
-  grid.replaceChildren();
-  for (const ch of chars) {
-    const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'ab-profile-char' + (ch.id===profileCharacter?' selected':'');
-    btn.setAttribute('aria-label','Set '+ch.name+' as profile picture');
-    const cv = document.createElement('canvas'); cv.width=88; cv.height=88;
-    const name = document.createElement('span'); name.textContent=ch.name;
-    btn.append(cv,name);
-    window.ASHFALL_PROFILE_BRIDGE?.drawPortrait(ch.id,cv);
-    btn.addEventListener('click', async () => {
-      try {
-        profileStatus('Saving profile picture…');
-        const saved = await supabase.from('player_profiles').upsert(
-          {user_id:currentUser.id, selected_character:ch.id, updated_at:new Date().toISOString()},
-          {onConflict:'user_id'}
-        );
-        if (saved.error) throw saved.error;
-        profileCharacter=ch.id;
-        drawProfileAvatar(ch.id);
-        grid.querySelectorAll('.ab-profile-char').forEach(el=>el.classList.remove('selected'));
-        btn.classList.add('selected');
-        profileStatus(ch.name+' set as your profile picture.');
-      } catch (e) { profileStatus('Could not save: '+(e?.message||'try again')); }
-    });
-    grid.appendChild(btn);
-  }
-  profileStatus('');
-}
-async function openProfile() {
-  const modal=document.getElementById('abProfileModal');
-  if (!modal) return;
-  modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
-  try { await loadProfile(); await refreshFriends(); }
-  catch (e) { profileStatus('Profile error: '+(e?.message||'Please try again.')); }
-}
-async function recordCharacter(characterId) {
-  try {
-    currentUser = currentUser || await ensureGuest();
-    const {error} = await supabase.rpc('record_character_play',{p_character:characterId});
-    if (error) throw error;
-  } catch(e) { console.warn('Ashfall profile character tracking:',e?.message||e); }
-}
-async function saveProfileName() {
-  const input = document.getElementById('abProfileNameInput');
-  const name = (input?.value || '').trim();
-  if (!name) { profileStatus('Enter a player name first.'); return; }
-  if (Array.from(name).length > 14) { profileStatus('Name must be 14 characters or fewer.'); return; }
-  try {
-    profileStatus('Saving player name…');
-    currentUser = currentUser || await ensureGuest();
-    const {error} = await supabase.from('player_profiles')
-      .update({display_name:name,updated_at:new Date().toISOString()})
-      .eq('user_id',currentUser.id);
-    if (error) throw error;
-    document.getElementById('abProfileDisplayName').textContent = name;
-    input.value = name;
-    profileStatus('Player name saved.');
-  } catch(e) { profileStatus('Could not save name: '+(e?.message||'try again')); }
-}
-window.ASHFALL_PROFILE = {open:openProfile, recordCharacter};
-document.getElementById('abBtnOpenProfile')?.addEventListener('click',openProfile);
-document.getElementById('abProfileSaveName')?.addEventListener('click',saveProfileName);
-document.getElementById('abFriendAddBtn')?.addEventListener('click',addFriendById);
-document.getElementById('abFriendIdInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')addFriendById();});
-document.getElementById('abProfileNameInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')saveProfileName();});
-document.getElementById('abBtnCloseProfile')?.addEventListener('click',()=>{
-  const modal=document.getElementById('abProfileModal');
-  modal?.classList.remove('active'); modal?.setAttribute('aria-hidden','true');
-});
-
-window.ASHFALL_RANKED = {startSearch, cancelSearch, reportResult};
-startBtn?.addEventListener('click', startSearch);
-cancelBtn?.addEventListener('click', cancelSearch);
-</script>
-
 </body>
 </html>
