@@ -10569,6 +10569,111 @@ async function reportResult(winnerId) {
     console.info('Ashfall ranked result:', data?.status || 'pending');
   }
 }
+
+let profileCharacter = 'ren';
+function profileRank(rating) {
+  if (rating >= 1800) return ['💎','DIAMOND'];
+  if (rating >= 1600) return ['🏆','PLATINUM'];
+  if (rating >= 1400) return ['🥇','GOLD'];
+  if (rating >= 1200) return ['🥈','SILVER'];
+  return ['🥉','BRONZE'];
+}
+function drawProfileAvatar(id) {
+  const bridge = window.ASHFALL_PROFILE_BRIDGE;
+  bridge?.drawPortrait(id, document.getElementById('abProfileAvatar'));
+  bridge?.drawPortrait(id, document.getElementById('abProfileLargeAvatar'));
+}
+function profileStatus(message) {
+  const el = document.getElementById('abProfileStatus');
+  if (el) el.textContent = message || '';
+}
+async function loadProfile() {
+  profileStatus('Loading profile…');
+  currentUser = await ensureGuest();
+  let {data: profile, error: profileError} = await supabase.from('player_profiles')
+    .select('selected_character').eq('user_id', currentUser.id).maybeSingle();
+  if (profileError) throw profileError;
+  if (!profile) {
+    const made = await supabase.from('player_profiles')
+      .upsert({user_id:currentUser.id, selected_character:'ren'}, {onConflict:'user_id'})
+      .select('selected_character').single();
+    if (made.error) throw made.error;
+    profile = made.data;
+  }
+  profileCharacter = profile?.selected_character || 'ren';
+  drawProfileAvatar(profileCharacter);
+  const [statsResult, usageResult] = await Promise.all([
+    supabase.from('player_stats').select('rating,wins,losses,matches').eq('user_id',currentUser.id).maybeSingle(),
+    supabase.from('player_character_usage').select('character_id,play_count').eq('user_id',currentUser.id).order('play_count',{ascending:false}).limit(1).maybeSingle()
+  ]);
+  if (statsResult.error) throw statsResult.error;
+  if (usageResult.error) throw usageResult.error;
+  const stats = statsResult.data || {rating:1000,wins:0,losses:0,matches:0};
+  const rating = Number(stats.rating || 1000);
+  const [logo, tier] = profileRank(rating);
+  document.getElementById('abProfileRankLogo').textContent = logo;
+  document.getElementById('abProfileRankName').textContent = tier;
+  document.getElementById('abProfileRating').textContent = rating + ' RP';
+  document.getElementById('abProfileWins').textContent = stats.wins || 0;
+  document.getElementById('abProfileLosses').textContent = stats.losses || 0;
+  document.getElementById('abProfileMatches').textContent = stats.matches || 0;
+  const most = usageResult.data;
+  const mostId = most?.character_id || profileCharacter;
+  const chars = window.ASHFALL_PROFILE_BRIDGE?.characters() || [];
+  const mostName = chars.find(x=>x.id===mostId)?.name || mostId.toUpperCase();
+  document.getElementById('abProfileMostName').textContent = most ? mostName : 'NOT PLAYED YET';
+  document.getElementById('abProfileMostCount').textContent = (most?.play_count || 0) + ' MATCHES';
+  window.ASHFALL_PROFILE_BRIDGE?.drawPortrait(mostId, document.getElementById('abProfileMostAvatar'));
+  const grid = document.getElementById('abProfileCharacterGrid');
+  grid.replaceChildren();
+  for (const ch of chars) {
+    const btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'ab-profile-char' + (ch.id===profileCharacter?' selected':'');
+    btn.setAttribute('aria-label','Set '+ch.name+' as profile picture');
+    const cv = document.createElement('canvas'); cv.width=88; cv.height=88;
+    const name = document.createElement('span'); name.textContent=ch.name;
+    btn.append(cv,name);
+    window.ASHFALL_PROFILE_BRIDGE?.drawPortrait(ch.id,cv);
+    btn.addEventListener('click', async () => {
+      try {
+        profileStatus('Saving profile picture…');
+        const saved = await supabase.from('player_profiles').upsert(
+          {user_id:currentUser.id, selected_character:ch.id, updated_at:new Date().toISOString()},
+          {onConflict:'user_id'}
+        );
+        if (saved.error) throw saved.error;
+        profileCharacter=ch.id;
+        drawProfileAvatar(ch.id);
+        grid.querySelectorAll('.ab-profile-char').forEach(el=>el.classList.remove('selected'));
+        btn.classList.add('selected');
+        profileStatus(ch.name+' set as your profile picture.');
+      } catch (e) { profileStatus('Could not save: '+(e?.message||'try again')); }
+    });
+    grid.appendChild(btn);
+  }
+  profileStatus('');
+}
+async function openProfile() {
+  const modal=document.getElementById('abProfileModal');
+  if (!modal) return;
+  modal.classList.add('active'); modal.setAttribute('aria-hidden','false');
+  try { await loadProfile(); }
+  catch (e) { profileStatus('Profile error: '+(e?.message||'Please try again.')); }
+}
+async function recordCharacter(characterId) {
+  try {
+    currentUser = currentUser || await ensureGuest();
+    const {error} = await supabase.rpc('record_character_play',{p_character:characterId});
+    if (error) throw error;
+  } catch(e) { console.warn('Ashfall profile character tracking:',e?.message||e); }
+}
+window.ASHFALL_PROFILE = {open:openProfile, recordCharacter};
+document.getElementById('abBtnOpenProfile')?.addEventListener('click',openProfile);
+document.getElementById('abBtnCloseProfile')?.addEventListener('click',()=>{
+  const modal=document.getElementById('abProfileModal');
+  modal?.classList.remove('active'); modal?.setAttribute('aria-hidden','true');
+});
+
 window.ASHFALL_RANKED = {startSearch, cancelSearch, reportResult};
 startBtn?.addEventListener('click', startSearch);
 cancelBtn?.addEventListener('click', cancelSearch);
