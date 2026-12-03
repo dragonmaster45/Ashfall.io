@@ -10532,7 +10532,7 @@ async function pollQueue() {
   if (error) { status('Ranked search connection lost: ' + error.message); return; }
   if (data?.status === 'matched') { await enterMatched(data); return; }
   const elapsed = Date.now() - searchStarted;
-  if (elapsed >= 30000 && data?.tier === 'bronze') {
+  if (elapsed >= 30000 && data?.tier === 'iron') {
     const {data: cancelError} = await supabase.rpc('ranked_queue_cancel');
     const {data: finalState, error: finalError} = await supabase.rpc('ranked_queue_status');
     if (!finalError && finalState?.status === 'matched') { await enterMatched(finalState); return; }
@@ -10542,8 +10542,8 @@ async function pollQueue() {
     return;
   }
   const seconds = Math.max(0, Math.floor((Date.now()-searchStarted)/1000));
-  status(data?.tier === 'bronze'
-    ? 'Searching for a Bronze opponent… ' + seconds + 's / 30s'
+  status(data?.tier === 'iron'
+    ? 'Searching for an Iron opponent… ' + seconds + 's / 30s'
     : 'Searching for a ' + (data?.tier || 'ranked') + ' opponent… ' + seconds + 's');
 }
 async function startSearch() {
@@ -10590,11 +10590,15 @@ async function reportResult(winnerId) {
 
 let profileCharacter = 'ren';
 function profileRank(rating) {
-  if (rating >= 1800) return ['💎','DIAMOND'];
-  if (rating >= 1600) return ['🏆','PLATINUM'];
-  if (rating >= 1400) return ['🥇','GOLD'];
-  if (rating >= 1200) return ['🥈','SILVER'];
-  return ['🥉','BRONZE'];
+  const tiers = [
+    ['⚔️','IRON'], ['🥉','BRONZE'], ['🥈','SILVER'], ['🥇','GOLD'],
+    ['🏅','PLATINUM'], ['💎','DIAMOND'], ['🟢','ASCENDANT'], ['🔴','IMMORTAL'], ['👑','RADIANT']
+  ];
+  const points = Math.max(0, Number(rating || 1000) - 1000);
+  const tierIndex = Math.min(8, Math.floor(points / 300));
+  const [logo, name] = tiers[tierIndex];
+  const division = tierIndex === 8 ? '' : ' ' + (Math.floor(points / 100) % 3 + 1);
+  return [logo, name + division];
 }
 function drawProfileAvatar(id) {
   const bridge = window.ASHFALL_PROFILE_BRIDGE;
