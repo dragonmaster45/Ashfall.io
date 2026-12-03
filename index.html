@@ -2323,6 +2323,9 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         <span>&#128279;</span> JOIN GAME
       </button>
       <button type="button" id="abBtnQuickMatch" class="ab-mp-link">or find a random opponent</button>
+      <button type="button" id="abBtnRankedMatch" class="ab-mp-link" style="color:#ffcf52">RANKED QUICK MATCH</button>
+      <div id="abRankedStatus" style="display:none;color:#d8c9a0;font-size:13px;text-align:center;padding:6px 0" aria-live="polite"></div>
+      <button type="button" id="abBtnCancelRanked" class="ab-mp-link" style="display:none">CANCEL RANKED SEARCH</button>
       <button type="button" id="abBtnMpJoinBack" class="ab-mp-link">&#8592; Back to options</button>
     </div>
   </div>
@@ -3580,6 +3583,10 @@ const PRES={
 ANN.init();
 
 function showResult(w){
+  if(G.mode==='online'&&NET.rankMatchId&&window.ASHFALL_RANKED&&typeof window.ASHFALL_RANKED.reportResult==='function'){
+    const winnerId=w.pl===NET.me?NET.rankPlayerId:NET.rankOpponentId;
+    window.ASHFALL_RANKED.reportResult(winnerId||null).catch(()=>{});
+  }
   const cpuWin=G.mode==='cpu'&&w.pl==='p2';
   const t=document.getElementById('resTitle');
   t.textContent=(G.mode==='cpu'?(cpuWin?'CPU wins':'You win'):(G.mode==='online'?(w.pl===NET.me?'You win':'Your friend wins'):'Player '+(w.pl==='p1'?'1':'2')+' wins'));
@@ -10278,6 +10285,32 @@ function drawActiveUIPreviews() {
 }
 
 window.AB_UI = AB_UI;
+window.ASHFALL_RANKED_BRIDGE = {
+  enterRoom(match, userId) {
+    G.pick = AB_UI.cpu.p1 || 'ren';
+    G.mode = 'online';
+    if (!openRoom(match.room_code, !!match.is_host)) return false;
+    NET.lobby = true; NET.ready = false; NET.peerReady = false;
+    NET.sel = G.pick;
+    NET.rankMatchId = match.match_id;
+    NET.rankOpponentId = match.opponent_id;
+    NET.rankPlayerId = userId;
+    NET.rankTier = match.tier || 'bronze';
+    if (!NET.host) startHello();
+    AB_UI.showScreen('abScreenMultiLobby');
+    AB_UI.updateOnlineViews();
+    abToast('Ranked opponent found! Get ready.');
+    return true;
+  },
+  startBot() {
+    NET.rankMatchId = null; NET.rankOpponentId = null; NET.rankPlayerId = null;
+    G.mode = 'cpu';
+    G.lvl = 'normal';
+    AB_UI.cpu.cpu = AB_UI.cpu.cpu || 'gorov';
+    AB_UI.startCpuFight();
+    abToast('BRONZE BOT MATCH — no rating change.');
+  }
+};
 
   if (typeof AB_UI !== 'undefined') {
     window.AB_UI = AB_UI;
