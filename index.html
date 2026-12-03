@@ -888,6 +888,15 @@ html,body{overscroll-behavior:none}
 }
 
 /* PLAYER PROFILE */
+.ab-profile-id{font:800 12px var(--ab-font-body);letter-spacing:.14em;color:#ffcf52}
+.ab-profile-name-editor{padding:10px 12px;background:#100b17;border:1px solid #30243b;display:grid;gap:7px}
+.ab-profile-name-editor label{font:800 12px var(--ab-font-display);letter-spacing:.14em;color:#a99caf}
+.ab-profile-name-editor label span{color:#ffcf52;margin-left:6px}
+.ab-profile-name-edit-row{display:flex;gap:8px}
+.ab-profile-name-edit-row input{flex:1;min-width:0;background:#09060f;border:1px solid #55445f;color:#fff;padding:9px 10px;font:700 16px var(--ab-font-body);outline:none}
+.ab-profile-name-edit-row input:focus{border-color:#ffcf52}
+.ab-profile-name-edit-row .ab-btn{white-space:nowrap}
+@media(max-width:420px){.ab-profile-name-edit-row{flex-direction:column}}
 .ab-screen-mode .ab-screen-header{position:relative;padding-right:76px;min-height:66px}
 .ab-profile-trigger{position:absolute;right:clamp(8px,2vw,18px);top:2px;width:58px;height:58px;padding:3px;border:2px solid #d8a83c;border-radius:50%;background:#100b16;cursor:pointer;box-shadow:0 0 18px rgba(229,173,53,.28);z-index:5}
 .ab-profile-trigger canvas{width:100%;height:100%;border-radius:50%;object-fit:cover}
@@ -2555,9 +2564,17 @@ body.playing .dpad,body.playing .face{pointer-events:none}
       <div class="ab-profile-summary">
         <canvas id="abProfileLargeAvatar" width="180" height="180"></canvas>
         <div class="ab-profile-identity">
-          <div class="ab-profile-name">ASHFALL PLAYER</div>
+          <div class="ab-profile-name" id="abProfileDisplayName">PLAYER</div>
+          <div class="ab-profile-id" id="abProfilePlayerId">PLAYER ID: —</div>
           <div class="ab-profile-sub">GUEST ACCOUNT · SAVED ON THIS DEVICE</div>
           <div class="ab-profile-rank"><span id="abProfileRankLogo">🥉</span><span id="abProfileRankName">BRONZE</span><b id="abProfileRating">1000 RP</b></div>
+        </div>
+      </div>
+      <div class="ab-profile-name-editor">
+        <label for="abProfileNameInput">PLAYER NAME <span>MAX 14 CHARACTERS</span></label>
+        <div class="ab-profile-name-edit-row">
+          <input id="abProfileNameInput" type="text" maxlength="14" minlength="1" autocomplete="nickname" placeholder="Enter player name">
+          <button type="button" id="abProfileSaveName" class="ab-btn">SAVE NAME</button>
         </div>
       </div>
       <div class="ab-profile-record">
@@ -10592,16 +10609,20 @@ async function loadProfile() {
   profileStatus('Loading profile…');
   currentUser = await ensureGuest();
   let {data: profile, error: profileError} = await supabase.from('player_profiles')
-    .select('selected_character').eq('user_id', currentUser.id).maybeSingle();
+    .select('selected_character,player_id,display_name').eq('user_id', currentUser.id).maybeSingle();
   if (profileError) throw profileError;
   if (!profile) {
     const made = await supabase.from('player_profiles')
       .upsert({user_id:currentUser.id, selected_character:'ren'}, {onConflict:'user_id'})
-      .select('selected_character').single();
+      .select('selected_character,player_id,display_name').single();
     if (made.error) throw made.error;
     profile = made.data;
   }
   profileCharacter = profile?.selected_character || 'ren';
+  const displayName = profile?.display_name || 'Player';
+  document.getElementById('abProfileDisplayName').textContent = displayName;
+  document.getElementById('abProfilePlayerId').textContent = 'PLAYER ID: ' + (profile?.player_id || 'GENERATING…');
+  document.getElementById('abProfileNameInput').value = displayName;
   drawProfileAvatar(profileCharacter);
   const [statsResult, usageResult] = await Promise.all([
     supabase.from('player_stats').select('rating,wins,losses,matches').eq('user_id',currentUser.id).maybeSingle(),
@@ -10668,8 +10689,27 @@ async function recordCharacter(characterId) {
     if (error) throw error;
   } catch(e) { console.warn('Ashfall profile character tracking:',e?.message||e); }
 }
+async function saveProfileName() {
+  const input = document.getElementById('abProfileNameInput');
+  const name = (input?.value || '').trim();
+  if (!name) { profileStatus('Enter a player name first.'); return; }
+  if (Array.from(name).length > 14) { profileStatus('Name must be 14 characters or fewer.'); return; }
+  try {
+    profileStatus('Saving player name…');
+    currentUser = currentUser || await ensureGuest();
+    const {error} = await supabase.from('player_profiles')
+      .update({display_name:name,updated_at:new Date().toISOString()})
+      .eq('user_id',currentUser.id);
+    if (error) throw error;
+    document.getElementById('abProfileDisplayName').textContent = name;
+    input.value = name;
+    profileStatus('Player name saved.');
+  } catch(e) { profileStatus('Could not save name: '+(e?.message||'try again')); }
+}
 window.ASHFALL_PROFILE = {open:openProfile, recordCharacter};
 document.getElementById('abBtnOpenProfile')?.addEventListener('click',openProfile);
+document.getElementById('abProfileSaveName')?.addEventListener('click',saveProfileName);
+document.getElementById('abProfileNameInput')?.addEventListener('keydown',e=>{if(e.key==='Enter')saveProfileName();});
 document.getElementById('abBtnCloseProfile')?.addEventListener('click',()=>{
   const modal=document.getElementById('abProfileModal');
   modal?.classList.remove('active'); modal?.setAttribute('aria-hidden','true');
