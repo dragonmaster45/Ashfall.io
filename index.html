@@ -5357,8 +5357,15 @@ function tick(){
   if(G.cine.t>=G.cine.len)G.cine=null;
   if(!NET.active)return;
   }
-  if(G.hitstop>0){G.hitstop--;return;}
-  if(G.slow>0){G.slow--;if(G.sim%3)return;}
+  if(G.hitstop>0){
+  G.hitstop--;
+  if(!NET.active)return;
+}
+if(G.slow>0){
+  G.slow--;
+  if(!NET.active&&G.sim%3)return;
+}
+  
   const a=G.p1,b=G.p2,live=G.state==='fight';
   for(const f of [a,b]){
     const o=f===a?b:a;
