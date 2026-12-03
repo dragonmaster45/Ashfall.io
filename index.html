@@ -855,8 +855,8 @@ html,body{overscroll-behavior:none}
 
 .ab-mode-cards {
   display: grid;
-  grid-template-columns: repeat(2, minmax(280px, 420px));
-  gap: clamp(20px, 4vw, 44px);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(12px, 2.4vw, 28px);
   justify-content: center;
   align-content: center;
   flex: 1;
@@ -886,6 +886,12 @@ html,body{overscroll-behavior:none}
   border-color: #00d0ff;
   box-shadow: 0 0 35px rgba(0, 208, 255, 0.45), inset 0 0 25px rgba(0, 208, 255, 0.15);
 }
+.ab-mode-ranked {border-color:#9a7627;background:linear-gradient(160deg,rgba(55,39,8,.92),rgba(12,8,18,.98));}
+.ab-mode-ranked:hover {border-color:#ffcf52;box-shadow:0 0 35px rgba(229,173,53,.4),inset 0 0 25px rgba(229,173,53,.12);}
+.ab-mode-ranked .ab-mode-badge {background:rgba(229,173,53,.15);border-color:rgba(255,207,82,.45);color:#ffdc79;}
+.ab-mode-ranked .ab-mode-avatar-wrap {background:radial-gradient(circle,rgba(229,173,53,.22),transparent 70%);border-color:rgba(255,207,82,.45);}
+.ab-avatar-ranked {width:90px;height:90px;display:grid;place-items:center;font:900 76px/1 var(--ab-font-display);color:#ffcf52;text-shadow:0 0 18px rgba(255,207,82,.75);}
+@media(max-width:760px){.ab-mode-cards{grid-template-columns:1fr;gap:12px;}.ab-card-mode{padding:18px 16px;}.ab-mode-avatar-wrap{width:82px;height:82px;margin:8px 0 12px;}.ab-avatar-ranked{font-size:56px;width:66px;height:66px;}}
 
 .ab-mode-badge {
   position: absolute;
@@ -2192,6 +2198,15 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         </div>
         <h2 class="ab-mode-title">CPU</h2>
         <p class="ab-mode-desc">Fight against AI</p>
+      </div>
+      <!-- Ranked Mode Card -->
+      <div class="ab-card-mode ab-mode-ranked" id="abCardModeRanked" onclick="window.AB_UI.selectRankedMode()">
+        <div class="ab-mode-badge">&#127942; RANKED</div>
+        <div class="ab-mode-avatar-wrap">
+          <div class="ab-avatar-ranked">&#9733;</div>
+        </div>
+        <h2 class="ab-mode-title">RANK MATCH</h2>
+        <p class="ab-mode-desc">Find a ranked opponent and climb the leaderboard</p>
       </div>
       <!-- Multiplayer Mode Card -->
       <div class="ab-card-mode ab-mode-multi" id="abCardModeMulti" onclick="window.AB_UI.selectMultiMode()">
@@ -9875,6 +9890,15 @@ const AB_UI = {
     G.mode = 'online';
     this.setMpView('choice');
     this.showScreen('abScreenOnlineSetup');
+  },
+
+  selectRankedMode() {
+    abPlaySfx('select');
+    G.mode = 'online';
+    this.setMpView('join');
+    this.showScreen('abScreenOnlineSetup');
+    // Reuse the existing ranked matchmaking flow and its status/cancel UI.
+    setTimeout(() => document.getElementById('abBtnRankedMatch')?.click(), 180);
   },
 
   startCpuFight() {
