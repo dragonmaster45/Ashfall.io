@@ -10372,5 +10372,113 @@ setInterval(function(){
 
 
 
+
+<script type="module" id="ashfallRankedModule">
+import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+const supabase = createClient(
+  'https://mwskohyjgvjevieazwzc.supabase.co',
+  'sb_publishable_eFG7r3ym0Blwh-gUhpkUUw_Wr6PaHXr'
+);
+const statusEl = document.getElementById('abRankedStatus');
+const startBtn = document.getElementById('abBtnRankedMatch');
+const cancelBtn = document.getElementById('abBtnCancelRanked');
+let searching = false, pollTimer = 0, searchStarted = 0, currentUser = null, activeMatchId = null;
+function status(message, visible=true) {
+  if (!statusEl) return;
+  statusEl.textContent = message;
+  statusEl.style.display = visible ? 'block' : 'none';
+}
+async function ensureGuest() {
+  const {data: existing, error: sessionError} = await supabase.auth.getSession();
+  if (sessionError) throw sessionError;
+  if (existing.session?.user) return existing.session.user;
+  const {data, error} = await supabase.auth.signInAnonymously();
+  if (error) throw error;
+  return data.user;
+}
+function stopSearchUI() {
+  searching = false;
+  clearInterval(pollTimer); pollTimer = 0;
+  if (startBtn) startBtn.disabled = false;
+  if (cancelBtn) cancelBtn.style.display = 'none';
+}
+async function enterMatched(match) {
+  stopSearchUI();
+  status('Opponent found! Connecting...', true);
+  activeMatchId = match.match_id;
+  const bridge = window.ASHFALL_RANKED_BRIDGE;
+  if (!bridge || !bridge.enterRoom(match, currentUser.id)) {
+    await supabase.rpc('ranked_queue_cancel');
+    status('Could not connect to the match room. Please try again.');
+    return;
+  }
+  status('', false);
+}
+async function pollQueue() {
+  if (!searching) return;
+  const {data, error} = await supabase.rpc('ranked_queue_status');
+  if (error) { status('Ranked search connection lost: ' + error.message); return; }
+  if (data?.status === 'matched') { await enterMatched(data); return; }
+  const elapsed = Date.now() - searchStarted;
+  if (elapsed >= 30000 && data?.tier === 'bronze') {
+    const {data: cancelError} = await supabase.rpc('ranked_queue_cancel');
+    const {data: finalState, error: finalError} = await supabase.rpc('ranked_queue_status');
+    if (!finalError && finalState?.status === 'matched') { await enterMatched(finalState); return; }
+    stopSearchUI();
+    status('', false);
+    if (window.ASHFALL_RANKED_BRIDGE) window.ASHFALL_RANKED_BRIDGE.startBot();
+    return;
+  }
+  const seconds = Math.max(0, Math.floor((Date.now()-searchStarted)/1000));
+  status(data?.tier === 'bronze'
+    ? 'Searching for a Bronze opponent… ' + seconds + 's / 30s'
+    : 'Searching for a ' + (data?.tier || 'ranked') + ' opponent… ' + seconds + 's');
+}
+async function startSearch() {
+  if (searching) return;
+  if (startBtn) startBtn.disabled = true;
+  status('Connecting your guest account…');
+  try {
+    currentUser = await ensureGuest();
+    const {data, error} = await supabase.rpc('ranked_queue_join');
+    if (error) throw error;
+    if (data?.status === 'matched') { await enterMatched(data); return; }
+    searching = true;
+    searchStarted = Date.now();
+    if (cancelBtn) cancelBtn.style.display = 'block';
+    status('Searching for a ranked opponent…');
+    pollTimer = setInterval(pollQueue, 2000);
+    await pollQueue();
+  } catch (error) {
+    stopSearchUI();
+    status('Ranked matchmaking error: ' + (error?.message || 'Please try again.'));
+  }
+}
+async function cancelSearch() {
+  if (!searching) return;
+  stopSearchUI();
+  await supabase.rpc('ranked_queue_cancel');
+  status('Ranked search cancelled.', true);
+}
+async function reportResult(winnerId) {
+  if (!activeMatchId) return;
+  const matchId = activeMatchId;
+  const {data, error} = await supabase.rpc('ranked_report_result', {
+    p_match_id: matchId,
+    p_winner: winnerId || null
+  });
+  if (error) throw error;
+  if (data?.status === 'confirmed') {
+    activeMatchId = null;
+    console.info('Ashfall ranked result confirmed:', data);
+  } else {
+    console.info('Ashfall ranked result:', data?.status || 'pending');
+  }
+}
+window.ASHFALL_RANKED = {startSearch, cancelSearch, reportResult};
+startBtn?.addEventListener('click', startSearch);
+cancelBtn?.addEventListener('click', cancelSearch);
+</script>
+
 </body>
 </html>
