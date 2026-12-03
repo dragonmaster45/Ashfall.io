@@ -888,7 +888,8 @@ html,body{overscroll-behavior:none}
 }
 
 /* PLAYER PROFILE */
-.ab-profile-trigger{position:absolute;right:clamp(12px,3vw,30px);top:12px;width:58px;height:58px;padding:3px;border:2px solid #d8a83c;border-radius:50%;background:#100b16;cursor:pointer;box-shadow:0 0 18px rgba(229,173,53,.28);z-index:5}
+.ab-screen-mode .ab-screen-header{position:relative;padding-right:76px;min-height:66px}
+.ab-profile-trigger{position:absolute;right:clamp(8px,2vw,18px);top:2px;width:58px;height:58px;padding:3px;border:2px solid #d8a83c;border-radius:50%;background:#100b16;cursor:pointer;box-shadow:0 0 18px rgba(229,173,53,.28);z-index:5}
 .ab-profile-trigger canvas{width:100%;height:100%;border-radius:50%;object-fit:cover}
 .ab-profile-trigger-dot{position:absolute;width:11px;height:11px;right:0;bottom:1px;border-radius:50%;background:#42d982;border:2px solid #0b0710}
 .ab-profile-modal{z-index:10020;overflow:auto}
@@ -2560,9 +2561,9 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         </div>
       </div>
       <div class="ab-profile-record">
-        <div><strong id="abProfileWins">0</strong><span>WINS</span></div>
-        <div><strong id="abProfileLosses">0</strong><span>LOSSES</span></div>
-        <div><strong id="abProfileMatches">0</strong><span>MATCHES</span></div>
+        <div><strong id="abProfileWins">0</strong><span>RANKED WINS</span></div>
+        <div><strong id="abProfileLosses">0</strong><span>RANKED LOSSES</span></div>
+        <div><strong id="abProfileMatches">0</strong><span>RANKED MATCHES</span></div>
       </div>
       <div class="ab-profile-most">
         <span class="ab-profile-section-label">MOST PLAYED CHARACTER</span>
