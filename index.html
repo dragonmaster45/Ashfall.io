@@ -10336,5 +10336,87 @@ setInterval(function(){
   fit();
 })();
 </script>
+
+<style id="afAuthStyles">
+#afAuthRoot{position:fixed;top:12px;right:12px;z-index:2147483000;font:500 13px/1.4 system-ui,-apple-system,Segoe UI,sans-serif;color:#fff}
+#afAuthOpen{border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(12,14,20,.88);color:#fff;padding:10px 15px;cursor:pointer;box-shadow:0 6px 24px #0005;backdrop-filter:blur(12px)}
+#afAuthOpen:hover{background:#242936}
+#afAuthShade{position:fixed;inset:0;z-index:2147483001;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:18px}
+#afAuthShade.af-open{display:flex}
+#afAuthCard{width:min(360px,100%);background:#11151e;color:#f4f6fb;border:1px solid #343b4b;border-radius:18px;padding:22px;box-shadow:0 24px 80px #0009}
+#afAuthCard h2{font-size:21px;margin:0 0 7px}
+#afAuthCard p{font-size:13px;line-height:1.5;color:#aeb8ca;margin:0 0 18px}
+#afGoogleBtn,#afSignOutBtn{width:100%;border:0;border-radius:10px;padding:12px 14px;font-weight:700;cursor:pointer}
+#afGoogleBtn{background:#fff;color:#151922}
+#afSignOutBtn{background:#292f3d;color:#fff;margin-top:10px;display:none}
+#afAuthClose{float:right;background:transparent;border:0;color:#aeb8ca;font-size:22px;cursor:pointer}
+#afAuthStatus{margin-top:13px;font-size:12px;color:#c6d0e0;min-height:18px;overflow-wrap:anywhere}
+#afAuthEmail{font-size:12px;color:#dce4f2;margin:12px 0 0;overflow-wrap:anywhere}
+@media(max-width:600px){#afAuthRoot{top:8px;right:8px}#afAuthOpen{padding:8px 12px;font-size:12px}}
+</style>
+<div id="afAuthRoot">
+  <button id="afAuthOpen" type="button">Sign in</button>
+</div>
+<div id="afAuthShade" role="dialog" aria-modal="true" aria-labelledby="afAuthTitle">
+  <div id="afAuthCard">
+    <button id="afAuthClose" type="button" aria-label="Close">×</button>
+    <h2 id="afAuthTitle">Ashfall Account</h2>
+    <p>Sign in with Google to connect your Ashfall account.</p>
+    <button id="afGoogleBtn" type="button">Continue with Google</button>
+    <button id="afSignOutBtn" type="button">Sign out</button>
+    <div id="afAuthEmail"></div>
+    <div id="afAuthStatus" role="status" aria-live="polite">Checking account…</div>
+  </div>
+</div>
+<script type="module" id="afSupabaseAuth">
+import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
+const SUPABASE_URL = 'https://mwskohyjgvjevieazwzc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_eFG7r3ym0Blwh-GUhpkUUw_Wr6PaHXr';
+const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const openBtn = document.getElementById('afAuthOpen');
+const shade = document.getElementById('afAuthShade');
+const closeBtn = document.getElementById('afAuthClose');
+const googleBtn = document.getElementById('afGoogleBtn');
+const signOutBtn = document.getElementById('afSignOutBtn');
+const emailEl = document.getElementById('afAuthEmail');
+const statusEl = document.getElementById('afAuthStatus');
+function showModal(){shade.classList.add('af-open');}
+function hideModal(){shade.classList.remove('af-open');}
+function renderSession(session){
+  const user = session && session.user;
+  openBtn.textContent = user ? 'Account' : 'Sign in';
+  googleBtn.style.display = user ? 'none' : 'block';
+  signOutBtn.style.display = user ? 'block' : 'none';
+  emailEl.textContent = user ? (user.email || 'Signed in') : '';
+  statusEl.textContent = user ? 'You are signed in to Ashfall.' : 'Sign in securely with your Google account.';
+}
+openBtn.addEventListener('click',showModal);
+closeBtn.addEventListener('click',hideModal);
+shade.addEventListener('click',e=>{if(e.target===shade)hideModal();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')hideModal();});
+googleBtn.addEventListener('click',async()=>{
+  googleBtn.disabled=true;statusEl.textContent='Redirecting to Google…';
+  const {error} = await supabase.auth.signInWithOAuth({
+    provider:'google',
+    options:{
+      redirectTo:window.location.origin + window.location.pathname,
+      queryParams:{prompt:'select_account'}
+    }
+  });
+  if(error){statusEl.textContent='Google sign-in error: '+error.message;googleBtn.disabled=false;}
+});
+signOutBtn.addEventListener('click',async()=>{
+  signOutBtn.disabled=true;statusEl.textContent='Signing out…';
+  const {error}=await supabase.auth.signOut();
+  statusEl.textContent=error ? 'Sign-out error: '+error.message : 'Signed out.';
+  signOutBtn.disabled=false;
+});
+supabase.auth.onAuthStateChange((_event,session)=>renderSession(session));
+supabase.auth.getSession().then(({data,error})=>{
+  if(error)statusEl.textContent='Could not load account: '+error.message;
+  renderSession(data && data.session);
+}).catch(error=>{statusEl.textContent='Auth initialization failed: '+error.message;});
+</script>
+
 </body>
 </html>
