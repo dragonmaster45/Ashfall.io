@@ -2107,6 +2107,117 @@ body.playing .pad{position:absolute;left:0;right:0;bottom:calc(10px + env(safe-a
 body.playing .pad button{pointer-events:auto;opacity:.6;background:rgba(18,12,26,.72);box-shadow:none}
 body.playing .pad button.on{opacity:1}
 body.playing .dpad,body.playing .face{pointer-events:none}
+
+/* ===== ASHFALL LOBBY REDESIGN: battle-royale inspired, original identity ===== */
+#ashfallUI{
+  --ab-lobby-gold:#f6c75b;--ab-lobby-orange:#ff6a24;--ab-lobby-panel:rgba(12,13,19,.88);
+  background:#07090d;
+}
+.ab-bg-layer{
+  background:
+    radial-gradient(ellipse at 72% 42%,rgba(174,58,24,.24),transparent 36%),
+    radial-gradient(ellipse at 18% 15%,rgba(40,74,101,.2),transparent 34%),
+    linear-gradient(115deg,#090b11 0%,#151019 52%,#090a0f 100%);
+}
+.ab-moon{left:auto;right:13%;top:8%;width:min(390px,42vw);height:min(390px,42vw);opacity:.34;background:radial-gradient(circle,#ffb04c 0%,#b53a1b 48%,transparent 72%);box-shadow:0 0 110px rgba(255,107,36,.34)}
+.ab-scanlines{opacity:.12}
+.ab-screen{padding:clamp(16px,2.6vh,30px) clamp(18px,4vw,58px)}
+.ab-screen-header{border-bottom:1px solid rgba(246,199,91,.24);padding-bottom:12px}
+.ab-header-title{font-size:clamp(23px,3.4vw,34px);letter-spacing:.16em}
+.ab-header-title span{color:var(--ab-lobby-gold)}
+.ab-btn{
+  border-radius:2px;clip-path:polygon(9px 0,100% 0,calc(100% - 9px) 100%,0 100%);
+  letter-spacing:.14em;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease;
+}
+.ab-btn-primary{background:linear-gradient(110deg,#ff7a25,#e53a18);border-color:#ffc16a;box-shadow:0 8px 28px rgba(239,76,26,.28)}
+.ab-btn-primary:hover{filter:brightness(1.15);box-shadow:0 10px 34px rgba(239,76,26,.42)}
+.ab-btn-dark{background:rgba(10,13,20,.9);border-color:rgba(255,255,255,.16)}
+.ab-screen-main{
+  align-items:center;justify-content:space-between;gap:2vw;padding:clamp(18px,4vh,42px) clamp(22px,5vw,72px);
+  background:linear-gradient(90deg,rgba(4,6,10,.82) 0%,rgba(4,6,10,.28) 48%,rgba(4,6,10,.08) 100%);
+}
+.ab-screen-main::before{
+  content:"ASHFALL OPERATIONS  /  FIGHTER ACCESS";
+  position:absolute;left:clamp(22px,5vw,72px);top:clamp(18px,3vh,34px);
+  color:rgba(246,199,91,.8);font:800 11px var(--ab-font-body);letter-spacing:.28em;
+}
+.ab-screen-main::after{
+  content:"SEASON 01  •  THE EMBER RISES";
+  position:absolute;right:clamp(22px,5vw,72px);bottom:22px;
+  color:rgba(255,255,255,.55);font:700 10px var(--ab-font-body);letter-spacing:.24em;
+}
+.ab-main-hero{flex:1.2;max-width:none;align-self:stretch;align-items:flex-end;justify-content:center;min-width:0}
+.ab-main-hero-canvas{
+  max-width:min(55vw,650px);max-height:88vh;width:100%;
+  filter:drop-shadow(0 14px 38px rgba(0,0,0,.8)) drop-shadow(0 0 28px rgba(255,91,35,.3));
+  -webkit-mask-image:linear-gradient(180deg,#000 88%,transparent 100%);mask-image:linear-gradient(180deg,#000 88%,transparent 100%);
+}
+.ab-main-center{
+  flex:0 0 min(38%,470px);max-width:470px;align-items:flex-start;text-align:left;
+  padding-top:clamp(48px,10vh,110px);margin-right:auto;
+}
+.ab-title-box{margin-bottom:clamp(22px,4vh,42px)}
+.ab-game-title{font-size:clamp(56px,8.4vw,112px);line-height:.8;letter-spacing:.025em;text-shadow:0 8px 28px #000}
+.ab-game-title span{background:linear-gradient(180deg,#ffd77b,#f15a24 72%,#9d1d12);-webkit-background-clip:text}
+.ab-game-tagline{font-size:clamp(11px,1.2vw,15px);letter-spacing:.24em;color:#f6c75b;text-align:left}
+.ab-main-actions{max-width:340px;align-items:stretch;gap:10px}
+#abBtnStartGame{min-height:64px;font-size:clamp(21px,2.3vw,30px);letter-spacing:.2em;box-shadow:0 8px 30px rgba(244,83,27,.36)}
+#abBtnExit{align-self:flex-start;min-width:130px;min-height:38px;opacity:.72}
+.ab-screen-mode{background:linear-gradient(100deg,rgba(5,7,11,.76),rgba(8,9,14,.38))}
+.ab-screen-mode .ab-screen-header{min-height:76px}
+.ab-screen-mode .ab-header-title{font-size:clamp(26px,4vw,40px)}
+.ab-profile-trigger{width:64px;height:64px;border:2px solid var(--ab-lobby-gold);background:#0b0d12;box-shadow:0 0 0 5px rgba(246,199,91,.08),0 0 26px rgba(246,199,91,.2)}
+.ab-mode-cards{gap:clamp(12px,2vw,26px);align-items:stretch}
+.ab-card-mode{
+  min-height:clamp(260px,42vh,390px);justify-content:flex-end;align-items:flex-start;text-align:left;
+  padding:clamp(18px,2.5vw,32px);border:1px solid rgba(255,255,255,.16);
+  background:linear-gradient(180deg,rgba(13,15,21,.18),rgba(7,9,14,.96)),radial-gradient(circle at 75% 20%,rgba(255,125,43,.25),transparent 45%);
+  box-shadow:0 18px 42px rgba(0,0,0,.35);border-radius:2px;
+}
+.ab-card-mode::after{content:"";position:absolute;inset:9px;border:1px solid rgba(255,255,255,.08);pointer-events:none}
+.ab-card-mode:hover{transform:translateY(-5px);border-color:var(--ab-lobby-gold);box-shadow:0 18px 46px rgba(0,0,0,.55),0 0 25px rgba(246,199,91,.13)}
+.ab-mode-ranked{background:linear-gradient(180deg,rgba(12,14,20,.12),rgba(7,9,14,.97)),radial-gradient(circle at 70% 20%,rgba(229,173,53,.3),transparent 48%)}
+.ab-mode-multi{background:linear-gradient(180deg,rgba(12,14,20,.12),rgba(7,9,14,.97)),radial-gradient(circle at 70% 20%,rgba(0,168,214,.25),transparent 48%)}
+.ab-mode-avatar-wrap{align-self:center;margin:0 0 auto;width:clamp(88px,12vw,150px);height:clamp(88px,12vw,150px);background:rgba(0,0,0,.25);border-color:rgba(246,199,91,.25)}
+.ab-mode-title{font-size:clamp(26px,3vw,38px);letter-spacing:.12em}
+.ab-mode-desc{max-width:260px;text-align:left;color:#c5c0c8;font-size:15px}
+.ab-mode-badge{top:18px;left:18px;right:auto;background:rgba(0,0,0,.45);border-color:rgba(246,199,91,.42);color:#ffdb8a}
+.ab-screen-footer{margin-top:14px}
+.ab-btn-back{background:rgba(8,10,15,.82);border-color:rgba(255,255,255,.2)}
+/* Carry the same lobby visual language into setup, roster and online screens. */
+.ab-screen:not(.ab-screen-main):not(.ab-screen-mode){background:linear-gradient(120deg,rgba(5,7,11,.78),rgba(10,10,15,.52))}
+.ab-cpu-setup-grid,.ab-preview-card,.ab-ctrl-block,.ab-mp-card,.ab-invite,.ab-profile-summary,.ab-profile-record>div{
+  border-radius:2px;
+}
+.ab-col-heading,.ab-ctrl-heading,.ab-cpu-heading-label{color:#f6c75b;letter-spacing:.2em}
+.ab-roster-grid,.ab-select-modal-grid,.ab-profile-character-grid{scrollbar-color:#9b622b #11131a}
+.ab-friends-panel{background:rgba(8,10,15,.8);border-color:rgba(246,199,91,.22)}
+@media(max-width:760px){
+  .ab-screen-main{padding:54px 18px 24px;gap:0;justify-content:flex-end}
+  .ab-main-hero{position:absolute;inset:4% -12% 4% 20%;max-width:none;opacity:.78;align-items:center;justify-content:flex-end}
+  .ab-main-hero-canvas{max-width:100%;max-height:78vh;width:auto;height:100%}
+  .ab-main-center{flex:0 0 auto;width:min(78%,390px);padding:0 0 5vh;max-width:390px}
+  .ab-game-title{font-size:clamp(58px,15vw,90px)}
+  .ab-title-box{margin-bottom:22px}
+  .ab-main-actions{max-width:280px}
+  #abBtnStartGame{min-height:58px}
+  .ab-screen-main::after{right:18px;bottom:12px;font-size:8px}
+  .ab-screen-mode{padding:16px 16px 22px}
+  .ab-mode-cards{grid-template-columns:1fr;gap:10px;align-content:center}
+  .ab-card-mode{min-height:112px;padding:14px 16px 14px 112px;justify-content:center}
+  .ab-mode-avatar-wrap{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:78px;height:78px;margin:0}
+  .ab-avatar-cpu,.ab-avatar-multi{width:54px;height:54px}
+  .ab-avatar-ranked{font-size:44px}
+  .ab-mode-title{font-size:25px;margin:0 0 3px}
+  .ab-mode-desc{font-size:12px;margin:0}
+  .ab-mode-badge{top:8px;left:auto;right:10px;font-size:9px;padding:3px 7px}
+  .ab-screen-mode .ab-screen-header{min-height:62px;margin-bottom:10px}
+  .ab-profile-trigger{width:50px;height:50px}
+}
+@media(prefers-reduced-motion:reduce){
+  .ab-screen,.ab-btn,.ab-card-mode{transition:none!important}
+}
+
 </style>
 </head>
 <body>
