@@ -59,7 +59,7 @@ export class Room {
     if(!m||!["lob","inp","sig"].includes(m.t))return;
     const a=ws.deserializeAttachment();
     if(!a?.id)return;
-    const out=JSON.stringify({t:m.t,d:m.d,peer:a.id});
+    const out=JSON.stringify({t:m.t,d:{peer:a.id,data:m.d}});
     for(const p of this.state.getWebSockets()){
       const q=p.deserializeAttachment();
       if(q&&q.id!==a.id){try{p.send(out)}catch{}}
