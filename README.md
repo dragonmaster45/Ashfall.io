@@ -69,9 +69,11 @@ Ashfall.io/
 
 ## 🌐 Multiplayer
 
-Online play is under active development. The client has a room-based connection layer, and the multiplayer backend is being developed around Cloudflare Workers and Durable Objects.
+The production game client is now configured to connect to a Cloudflare Worker backed by Durable Objects.
 
-The newer room-server implementation is currently staged separately for testing. It is **not considered production-ready until it has been connected to the live game and tested in real matches**.
+Backend smoke tests have confirmed room creation and joining, two-player WebSocket handshakes, and relay of the game's `lob`, `inp`, and `sig` messages, including opponent-disconnect notification. Quick matchmaking is not implemented yet (the quick-room endpoint currently returns an empty list).
+
+The online system still needs real two-device match testing across different networks before we can call multiplayer fully production-ready.
 
 ## 🛠️ Development
 
