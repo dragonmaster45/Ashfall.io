@@ -8696,9 +8696,10 @@ function pickDelay(){
   const jit = NET.jitter || 8;
   // RTT is round-trip time; estimate one-way latency and add a jitter allowance.
   // Remove the old full-RTT + extra-frame padding to reduce input delay.
-  // RTT is round-trip time. Use half-RTT plus a modest jitter reserve;
-  // the old full jitter allowance frequently added an unnecessary input frame.
-  const d = Math.ceil(((rtt * 0.5) + (jit * 0.35)) / 16.67);
+  // RTT is round-trip time. Use half-RTT for one-way travel and a small
+  // jitter reserve. Round to the nearest 60 Hz frame instead of always
+  // rounding up: this removes an unnecessary full frame on stable links.
+  const d = Math.round(((rtt * 0.5) + (jit * 0.15)) / 16.67);
   return Math.max(1, Math.min(8, d));
 }
 setInterval(()=>{
