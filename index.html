@@ -2216,6 +2216,7 @@ body.playing .dpad,body.playing .face{pointer-events:none}
         <button type="button" id="abGoogleSignOut" class="ab-btn ab-btn-dark ab-auth-btn" hidden>
           SIGN OUT
         </button>
+        <div id="abLeaderboard" class="ab-auth-status" aria-live="polite">TOP FIGHTERS · Loading leaderboard…</div>
       </section>
     </div>
   </div>
@@ -10461,18 +10462,56 @@ setInterval(function(){
       detectSessionInUrl:true
     }});
     window.ASHFALL_AUTH=supabase;
+    const leaderboardEl=document.getElementById('abLeaderboard');
+    let profileSyncFor=null;
+    async function refreshAshfallLeaderboard(){
+      if(!leaderboardEl)return;
+      const {data,error}=await supabase.from('leaderboard')
+        .select('display_name,rating,wins,matches_played')
+        .order('rating',{ascending:false}).order('wins',{ascending:false}).limit(5);
+      if(error)throw error;
+      leaderboardEl.textContent=data&&data.length
+        ?'TOP FIGHTERS · '+data.map((p,i)=>(i+1)+'. '+p.display_name+' — '+p.rating+' ELO · '+p.wins+'W').join('  |  ')
+        :'TOP FIGHTERS · Be the first to join the leaderboard.';
+    }
+    async function syncAshfallPlayer(user){
+      if(!user||profileSyncFor===user.id)return;
+      profileSyncFor=user.id;
+      const meta=user.user_metadata||{};
+      const displayName=String(meta.full_name||meta.name||(user.email?user.email.split('@')[0]:'Player')).trim().slice(0,24)||'Player';
+      const avatar=meta.avatar_url||meta.picture||null;
+      const profile=await supabase.from('player_profiles').upsert(
+        {user_id:user.id,display_name:displayName,avatar_url:avatar},{onConflict:'user_id'}
+      );
+      if(profile.error)throw profile.error;
+      const statsWrite=await supabase.from('player_stats').upsert(
+        {user_id:user.id},{onConflict:'user_id',ignoreDuplicates:true}
+      );
+      if(statsWrite.error)throw statsWrite.error;
+      const {data:stats,error}=await supabase.from('player_stats')
+        .select('rating,wins,losses,matches_played').eq('user_id',user.id).single();
+      if(error)throw error;
+      statusEl.textContent='SIGNED IN · '+displayName+' · '+stats.rating+' ELO · '+stats.wins+' WINS';
+      await refreshAshfallLeaderboard();
+    }
     const showUser=user=>{
       if(user){
         const meta=user.user_metadata||{};
-        const label=meta.full_name||meta.name||(user.email?user.email.split('@')[0]:'Player');
-        statusEl.textContent='SIGNED IN · '+label;
+        const label=String(meta.full_name||meta.name||(user.email?user.email.split('@')[0]:'Player')).slice(0,24);
+        statusEl.textContent='SIGNED IN · '+label+' · SYNCING PROFILE…';
         signInBtn.hidden=true;
         signOutBtn.hidden=false;
+        Promise.resolve().then(()=>syncAshfallPlayer(user)).catch(error=>{
+          statusEl.textContent='SIGNED IN · PROFILE SYNC ERROR · '+(error?.message||'Please refresh.');
+          profileSyncFor=null;
+        });
       }else{
+        profileSyncFor=null;
         statusEl.textContent='Sign in with Google to create your player profile.';
         signInBtn.hidden=false;
         signOutBtn.hidden=true;
         signInBtn.disabled=false;
+        if(leaderboardEl)refreshAshfallLeaderboard().catch(()=>{leaderboardEl.textContent='TOP FIGHTERS · Temporarily unavailable.';});
       }
     };
     signInBtn.addEventListener('click',async()=>{
