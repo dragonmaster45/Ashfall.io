@@ -3175,7 +3175,12 @@ const ANN={
     const a=this.cur;if(!a)return;
     try{if(p)a.pause();else if(sound){const r=a.play();if(r&&r.catch)r.catch(()=>{});}}catch(_){}
   },
-  onSoundToggle(on){if(!on)this.stop();}
+  onSoundToggle(on){
+    if(!on){
+      this.stop();
+      try{SUPER_VOICES.forEach(a=>{a.pause();a.currentTime=0;});}catch(_){}
+    }
+  }
 };
 
 
