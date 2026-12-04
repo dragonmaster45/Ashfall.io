@@ -10428,24 +10428,55 @@ setInterval(function(){
 })();
 </script>
 <script>
-/* Fit the fight canvas to any screen: largest 16:9 box that fits the visible viewport, recalculated on resize / rotate / fullscreen / browser-bar changes */
+/* Device-adaptive fight viewport: preserve the game's 16:9 frame, fit the largest
+   uncropped box inside the actual visible screen, and re-fit after every viewport change. */
 (function(){
-  var cvEl=document.getElementById('c');if(!cvEl)return;
+  var cvEl=document.getElementById('c');
+  if(!cvEl)return;
+  var stage=cvEl.parentElement,timer=0,raf=0;
   function fit(){
-    var root=document.documentElement;
-    if(!document.body.classList.contains('playing')){cvEl.style.removeProperty('width');cvEl.style.removeProperty('height');root.style.removeProperty('--vh');return;}
-    var vv=window.visualViewport,vw=Math.round(vv?vv.width:innerWidth),vh=Math.round(vv?vv.height:innerHeight);
+    raf=0;
+    var root=document.documentElement,body=document.body;
+    if(!body.classList.contains('playing')){
+      cvEl.style.removeProperty('width');
+      cvEl.style.removeProperty('height');
+      root.style.removeProperty('--vh');
+      return;
+    }
+    var vv=window.visualViewport;
+    var vw=Math.round(vv&&vv.width?vv.width:window.innerWidth);
+    var vh=Math.round(vv&&vv.height?vv.height:window.innerHeight);
+    if(stage){
+      var rect=stage.getBoundingClientRect();
+      if(rect.width>50)vw=Math.min(vw,Math.round(rect.width));
+      if(rect.height>50)vh=Math.min(vh,Math.round(rect.height));
+    }
     if(vw<50||vh<50)return;
-    var w=vw,h=w*9/16;if(h>vh){h=vh;w=h*16/9;}
-    cvEl.style.width=Math.floor(w)+'px';cvEl.style.height=Math.floor(h)+'px';
+    var w=Math.min(vw,vh*16/9),h=w*9/16;
+    w=Math.floor(w);h=Math.floor(h);
+    cvEl.style.width=w+'px';
+    cvEl.style.height=h+'px';
     root.style.setProperty('--vh',vh+'px');
-    if(window.scrollY||window.scrollX)window.scrollTo(0,0);
+    if(window.scrollX||window.scrollY)window.scrollTo(0,0);
   }
-  var t=0;function soon(){clearTimeout(t);t=setTimeout(fit,60);}
-  addEventListener('resize',soon);addEventListener('orientationchange',function(){setTimeout(fit,200);setTimeout(fit,600);});
-  document.addEventListener('fullscreenchange',function(){setTimeout(fit,150);});
-  if(window.visualViewport){visualViewport.addEventListener('resize',soon);}
-  new MutationObserver(fit).observe(document.body,{attributes:true,attributeFilter:['class']});
+  function soon(){
+    clearTimeout(timer);
+    if(raf)cancelAnimationFrame(raf);
+    timer=setTimeout(function(){raf=requestAnimationFrame(fit);},40);
+  }
+  addEventListener('resize',soon,{passive:true});
+  addEventListener('orientationchange',function(){soon();setTimeout(soon,250);setTimeout(soon,700);},{passive:true});
+  addEventListener('pageshow',soon,{passive:true});
+  document.addEventListener('fullscreenchange',soon);
+  document.addEventListener('visibilitychange',function(){if(!document.hidden)soon();});
+  if(window.visualViewport){
+    visualViewport.addEventListener('resize',soon,{passive:true});
+    visualViewport.addEventListener('scroll',soon,{passive:true});
+  }
+  if(window.ResizeObserver&&stage){
+    new ResizeObserver(soon).observe(stage);
+  }
+  new MutationObserver(soon).observe(document.body,{attributes:true,attributeFilter:['class']});
   fit();
 })();
 </script>
