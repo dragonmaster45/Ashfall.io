@@ -8543,7 +8543,7 @@ function netHash(){
 function updateRttStats(sample){
   if(sample < 0 || sample > 3000) return;
   NET.rttSamples.push(sample);
-  if(NET.rttSamples.length > 16) NET.rttSamples.shift();
+  if(NET.rttSamples.length > 12) NET.rttSamples.shift();
   const sorted = NET.rttSamples.slice().sort((a,b)=>a-b);
   NET.rttMedian = Math.round(sorted[Math.floor(sorted.length / 2)]);
   let devSum = 0;
@@ -8627,8 +8627,12 @@ function onInp(msg){
   const m=msg.data;
   if(!m||m.mid!==NET.mid||!Array.isArray(m.d)||!Number.isInteger(m.a))return;
   const other=NET.me==='p1'?'p2':'p1';
-  if(m.seq && m.seq <= NET.seqIn - 20) return;
-  if(m.seq && m.seq > NET.seqIn) NET.seqIn = m.seq;
+  // Packets carry a rolling 16-frame input history. Ignore every stale/out-of-order
+  // packet so it can never overwrite newer input for the same simulation frame.
+  if(Number.isInteger(m.seq)){
+    if(m.seq <= NET.seqIn) return;
+    NET.seqIn = m.seq;
+  }
 
   for(let i=0; i<m.d.length && i<120; i++){
     const idx = m.a + i;
@@ -8692,14 +8696,16 @@ function pickDelay(){
   const jit = NET.jitter || 8;
   // RTT is round-trip time; estimate one-way latency and add a jitter allowance.
   // Remove the old full-RTT + extra-frame padding to reduce input delay.
-  const d = Math.ceil(((rtt * 0.5) + jit) / 16.67);
+  // RTT is round-trip time. Use half-RTT plus a modest jitter reserve;
+  // the old full jitter allowance frequently added an unnecessary input frame.
+  const d = Math.ceil(((rtt * 0.5) + (jit * 0.35)) / 16.67);
   return Math.max(1, Math.min(8, d));
 }
 setInterval(()=>{
   if(NET.host&&NET.room&&NET.peer&&(NET.lobby||NET.active)){
     NET.room.emit('lob',{t:'ping',ts:performance.now()}).catch(()=>{});
   }
-},1000);
+},250);
 function onLob(msg){
   if(msg.sameTab)return;
   const m=msg.data;if(!m||typeof m!=='object')return;
