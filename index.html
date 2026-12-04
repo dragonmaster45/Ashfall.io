@@ -9164,8 +9164,22 @@ function createColyseusRoomApi(){
         if(!room)return Promise.reject(new Error('Not connected'));
         try{
           if(rtc.open&&rtc.dc&&rtc.dc.readyState==='open'){
-            if(event==='inp'){rtc.dc.send(JSON.stringify({e:'inp',d:data}));if(++rtc.relayN%6!==0)return Promise.resolve();}   // every 6th input also goes via the relay as a safety net
-            else if(event==='lob'&&data&&(data.t==='ping'||data.t==='pong')){rtc.dc.send(JSON.stringify({e:'lob',d:data}));return Promise.resolve();}
+            if(event==='inp'){
+              // Prefer the direct peer channel, but never let stale queued packets build up.
+              // Each packet contains rolling input history, so a fresh packet supersedes skipped ones.
+              let directSent=false;
+              try{
+                if(rtc.dc.bufferedAmount<16384){
+                  rtc.dc.send(JSON.stringify({e:'inp',d:data}));
+                  directSent=true;
+                }
+              }catch(_){}
+              // Keep a periodic server-relay copy for recovery if the peer channel drops packets.
+              if(directSent&&++rtc.relayN%6!==0)return Promise.resolve();
+            }
+            else if(event==='lob'&&data&&(data.t==='ping'||data.t==='pong')){
+              try{rtc.dc.send(JSON.stringify({e:'lob',d:data}));return Promise.resolve();}catch(_){}
+            }
           }
           room.send(event,data);return Promise.resolve();
         }catch(e){return Promise.reject(e);}
