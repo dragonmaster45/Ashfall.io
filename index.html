@@ -8628,7 +8628,7 @@ function onInp(msg){
   const m=msg.data;
   if(!m||m.mid!==NET.mid||!Array.isArray(m.d)||!Number.isInteger(m.a))return;
   const other=NET.me==='p1'?'p2':'p1';
-  if(m.seq && m.seq <= NET.seqIn - 20) return;
+  // Unordered P2P packets may arrive late; their history can still fill missing input frames.
   if(m.seq && m.seq > NET.seqIn) NET.seqIn = m.seq;
 
   for(let i=0; i<m.d.length && i<120; i++){
@@ -8671,6 +8671,7 @@ function netAbort(text){
 function beginNet(m){
   DELAY=Number.isInteger(m.dl)?Math.max(1,Math.min(8,m.dl)):2;
   NET.mid=m.mid;NET.in={p1:{},p2:{}};NET.mine={};NET.t=0;NET.ack=0;NET.stall=0;NET.csMine={};NET.csTheirs={};NET.lastCs=null;NET.desync=false;
+  NET.seqOut=0;NET.seqIn=0;NET.lastSendTime=0;NET.predictedFrames=0;NET.totalPredicted=0;NET.lastRemoteInput=0;
   for(let i=0;i<DELAY;i++){NET.in.p1[i]=0;NET.in.p2[i]=0;NET.mine[i]=0;}
   NET.s=DELAY;NET.me=NET.host?'p1':'p2';NET.active=true;NET.lobby=false;NET.ready=false;NET.peerReady=false;document.getElementById('lobbyRow').hidden=true;
   G.mode='online';G.paused=false;
@@ -8941,7 +8942,7 @@ function createColyseusRoomApi(){
 
     /* ---- WebRTC P2P: inputs and ping/pong go straight peer-to-peer; the Colyseus relay is the fallback ---- */
     const ICE_SERVERS=(Array.isArray(window.ICE_SERVERS)&&window.ICE_SERVERS.length)?window.ICE_SERVERS:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
-    const rtc={pc:null,dc:null,open:false,failed:false,peerId:null,lastRx:0,relayN:0,hiTimer:0,connTimer:0,watch:0,q:Promise.resolve()};
+    const rtc={pc:null,dc:null,open:false,failed:false,peerId:null,lastRx:0,relayN:0,hiTimer:0,connTimer:0,watch:0,pendingIce:[],q:Promise.resolve()};
     const setP2P=v=>{try{NET.p2p=v;}catch(_){}};
     const sigSend=(k,str)=>{if(!room)return;try{room.send('sig',str===undefined?{k}:{k,s:str});}catch(_){}};
     function rtcClose(resetFailed){
@@ -8992,23 +8993,38 @@ function createColyseusRoomApi(){
       rtc.connTimer=setTimeout(()=>{if(!rtc.open)rtcFail('timeout');},15000);
       return pc;
     }
+    async function rtcFlushIce(pc,peer){
+      const pending=rtc.pendingIce.filter(x=>x.peer===peer);
+      rtc.pendingIce=rtc.pendingIce.filter(x=>x.peer!==peer);
+      for(const item of pending){
+        try{await pc.addIceCandidate(item.candidate);}
+        catch(e){console.warn('[net] skipped stale ICE candidate:',e&&e.message||e);}
+      }
+    }
     async function rtcHandle(peer,m){
       if(rtc.failed||!window.RTCPeerConnection)return;
       if(m.k==='hi'&&host){
         if(rtc.pc&&rtc.peerId===peer)return;
         const pc=rtcNewPc(peer);
-        rtcAttach(pc.createDataChannel('g',{ordered:false,maxRetransmits:0}));
+        rtcAttach(pc.createDataChannel('g',{ordered:false,maxRetransmits:1}));
         await pc.setLocalDescription(await pc.createOffer());
         sigSend('offer',JSON.stringify(pc.localDescription));
       }else if(m.k==='offer'&&!host&&typeof m.s==='string'){
         const pc=rtcNewPc(peer);
         await pc.setRemoteDescription(JSON.parse(m.s));
+        await rtcFlushIce(pc,peer);
         await pc.setLocalDescription(await pc.createAnswer());
         sigSend('answer',JSON.stringify(pc.localDescription));
       }else if(m.k==='answer'&&host&&rtc.pc&&rtc.peerId===peer&&typeof m.s==='string'){
         await rtc.pc.setRemoteDescription(JSON.parse(m.s));
-      }else if(m.k==='ice'&&rtc.pc&&rtc.peerId===peer&&typeof m.s==='string'&&rtc.pc.remoteDescription){
-        await rtc.pc.addIceCandidate(JSON.parse(m.s));
+        await rtcFlushIce(rtc.pc,peer);
+      }else if(m.k==='ice'&&typeof m.s==='string'){
+        const candidate=JSON.parse(m.s);
+        if(rtc.pc&&rtc.peerId===peer&&rtc.pc.remoteDescription){
+          await rtc.pc.addIceCandidate(candidate);
+        }else if(rtc.pendingIce.length<64){
+          rtc.pendingIce.push({peer,candidate});
+        }
       }
     }
     function rtcSignal(peer,m){   // handled strictly in order
@@ -9079,9 +9095,19 @@ function createColyseusRoomApi(){
       emit(event,data){
         if(!room)return Promise.reject(new Error('Not connected'));
         try{
-          if(rtc.open&&rtc.dc&&rtc.dc.readyState==='open'){
-            if(event==='inp'){rtc.dc.send(JSON.stringify({e:'inp',d:data}));if(++rtc.relayN%6!==0)return Promise.resolve();}   // every 6th input also goes via the relay as a safety net
-            else if(event==='lob'&&data&&(data.t==='ping'||data.t==='pong')){rtc.dc.send(JSON.stringify({e:'lob',d:data}));return Promise.resolve();}
+          if(rtc.open&&rtc.dc&&rtc.dc.readyState==='open'&&rtc.dc.bufferedAmount<65536){
+            try{
+              if(event==='inp'){
+                rtc.dc.send(JSON.stringify({e:'inp',d:data}));
+                if(++rtc.relayN%3!==0)return Promise.resolve(); // relay every third packet as a fast recovery path
+              }else if(event==='lob'&&data&&(data.t==='ping'||data.t==='pong')){
+                rtc.dc.send(JSON.stringify({e:'lob',d:data}));
+                return Promise.resolve();
+              }
+            }catch(e){
+              rtcFail('data channel send failed');
+              // Continue below through the Cloudflare relay instead of dropping this message.
+            }
           }
           room.send(event,data);return Promise.resolve();
         }catch(e){return Promise.reject(e);}
