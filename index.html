@@ -3120,6 +3120,7 @@ function startMatch(o1,o2){
   document.getElementById('menu').hidden=true;
 }
 function startRound(){
+  if(typeof window.ASHFALL_BEGIN_MATCH==='function')window.ASHFALL_BEGIN_MATCH();
   for(const [f,x,face] of [[G.p1,300,1],[G.p2,660,-1]]){
     Object.assign(f,{x,y:GROUND,vx:0,vy:0,face,hp:f.max,lag:f.max,st:'idle',t:0,mv:null,mvName:'',mt:0,air:false,s1cd:0,s2cd:0,
       buf:null,stun:0,burn:0,inv:0,kb:0,crouch:false,guard:false,jug:0,trail:[],dash:null,dashReq:null,prev:null});
@@ -10498,6 +10499,7 @@ setInterval(function(){
       await refreshAshfallLeaderboard();
     }
     let ashfallResultRecorded=false;
+    window.ASHFALL_BEGIN_MATCH=function(){ashfallResultRecorded=false;};
     window.ASHFALL_RECORD_RESULT=async function(didWin){
       if(ashfallResultRecorded)return;
       ashfallResultRecorded=true;
