@@ -8551,17 +8551,31 @@ document.getElementById('fsBtn').addEventListener('click',async e=>{
   try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(_){}
 });
 
-/* ---- Landscape helper: fullscreen + orientation lock (Android Chrome); overlay covers iOS ---- */
+/* ---- Mobile startup: enter immersive landscape on the first user tap ---- */
 const COARSE=matchMedia('(pointer:coarse)').matches;
-let fsUserExit=false;
+let fsUserExit=false,fsWasEntered=false,fsRequestPending=false;
 async function goLandscape(){
-  if(!COARSE||fsUserExit)return;
-  try{if(!document.fullscreenElement&&document.documentElement.requestFullscreen)await document.documentElement.requestFullscreen({navigationUI:'hide'});}catch(_){}
-  try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}catch(_){}
+  if(!COARSE||fsUserExit||fsRequestPending)return;
+  fsRequestPending=true;
+  try{
+    if(!document.fullscreenElement&&document.documentElement.requestFullscreen){
+      await document.documentElement.requestFullscreen({navigationUI:'hide'});
+    }
+  }catch(_){}
+  if(document.fullscreenElement)fsWasEntered=true;
+  try{
+    if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');
+  }catch(_){}
+  fsRequestPending=false;
 }
 let fsTried=false;
 if(window.__fitVp){const mq=matchMedia('(orientation:landscape)');if(mq.addEventListener)mq.addEventListener('change',window.__fitVp);addEventListener('orientationchange',()=>setTimeout(window.__fitVp,150));}
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&fsTried)fsUserExit=true;});
+document.addEventListener('fullscreenchange',()=>{
+  if(document.fullscreenElement)fsWasEntered=true;
+  else if(fsWasEntered)fsUserExit=true;
+});
+/* The first tap on the opening screen requests fullscreen before the game begins.
+   If the browser rejects it, Start/Play/Ready buttons retry within their own tap gesture. */
 document.addEventListener('pointerup',e=>{
   if(COARSE&&!fsTried){fsTried=true;goLandscape();return;}
   const b=e.target&&e.target.closest&&e.target.closest('button');
