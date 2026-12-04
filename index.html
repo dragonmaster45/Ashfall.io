@@ -3676,6 +3676,9 @@ const PRES={
 ANN.init();
 
 function showResult(w){
+  if(G.mode==='online'&&NET.room&&typeof window.ASHFALL_RECORD_RESULT==='function'){
+    window.ASHFALL_RECORD_RESULT(w.pl===NET.me).catch(error=>console.warn('[profile] match result not saved:',error));
+  }
   const cpuWin=G.mode==='cpu'&&w.pl==='p2';
   const t=document.getElementById('resTitle');
   t.textContent=(G.mode==='cpu'?(cpuWin?'CPU wins':'You win'):(G.mode==='online'?(w.pl===NET.me?'You win':'Your friend wins'):'Player '+(w.pl==='p1'?'1':'2')+' wins'));
@@ -10494,6 +10497,27 @@ setInterval(function(){
       statusEl.textContent='SIGNED IN · '+displayName+' · '+stats.rating+' ELO · '+stats.wins+' WINS';
       await refreshAshfallLeaderboard();
     }
+    let ashfallResultRecorded=false;
+    window.ASHFALL_RECORD_RESULT=async function(didWin){
+      if(ashfallResultRecorded)return;
+      ashfallResultRecorded=true;
+      const {data:{user},error:userError}=await supabase.auth.getUser();
+      if(userError)throw userError;
+      if(!user)return;
+      const {data:stats,error:readError}=await supabase.from('player_stats')
+        .select('rating,wins,losses,matches_played').eq('user_id',user.id).single();
+      if(readError)throw readError;
+      const next={
+        rating:Math.max(0,stats.rating+(didWin?20:-15)),
+        wins:stats.wins+(didWin?1:0),
+        losses:stats.losses+(didWin?0:1),
+        matches_played:stats.matches_played+1
+      };
+      const {error:writeError}=await supabase.from('player_stats').update(next).eq('user_id',user.id);
+      if(writeError)throw writeError;
+      await refreshAshfallLeaderboard();
+      statusEl.textContent='MATCH SAVED · '+next.rating+' ELO · '+next.wins+' WINS';
+    };
     const showUser=user=>{
       if(user){
         const meta=user.user_metadata||{};
