@@ -8947,7 +8947,7 @@ function createColyseusRoomApi(){
     const sigSend=(k,str)=>{if(!room)return;try{room.send('sig',str===undefined?{k}:{k,s:str});}catch(_){}};
     function rtcClose(resetFailed){
       clearInterval(rtc.hiTimer);rtc.hiTimer=0;clearTimeout(rtc.connTimer);clearInterval(rtc.watch);rtc.watch=0;
-      const dc=rtc.dc,pc=rtc.pc;rtc.dc=null;rtc.pc=null;rtc.open=false;rtc.peerId=null;rtc.q=Promise.resolve();setP2P(false);
+      const dc=rtc.dc,pc=rtc.pc;rtc.dc=null;rtc.pc=null;rtc.open=false;rtc.peerId=null;rtc.q=Promise.resolve();rtc.pendingIce=[];setP2P(false);
       if(dc){dc.onopen=dc.onclose=dc.onmessage=null;try{dc.close();}catch(_){}}
       if(pc){pc.onicecandidate=pc.onconnectionstatechange=pc.ondatachannel=null;try{pc.close();}catch(_){}}
       if(resetFailed)rtc.failed=false;
@@ -8984,7 +8984,8 @@ function createColyseusRoomApi(){
       };
     }
     function rtcNewPc(peer){
-      rtcClose(false);rtc.peerId=peer;
+      const queuedIce=rtc.pendingIce.filter(x=>x.peer===peer);
+      rtcClose(false);rtc.pendingIce=queuedIce;rtc.peerId=peer;
       const pc=new RTCPeerConnection({iceServers:ICE_SERVERS});
       rtc.pc=pc;
       pc.onicecandidate=e=>{if(e.candidate)sigSend('ice',JSON.stringify(e.candidate));};
