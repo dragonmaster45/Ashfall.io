@@ -3179,13 +3179,25 @@ const ANN={
 };
 
 
-/* Super-attack callouts must use real recorded voice assets only.
-   Text-to-speech is deliberately disabled: never synthesize character voices.
-   Human-recorded, character-specific clips can be wired here when licensed
-   recordings are added under audio/super-voices/. */
+/* Human-recorded combat vocals from HaelDB via OpenGameArt (CC0 1.0).
+   These are real male fighter grunts, NOT spoken attack names and NOT TTS.
+   Source/licence: audio/SUPER_VOICE_CREDITS.md */
+const SUPER_VOICE_FILES=[
+  'https://raw.githubusercontent.com/transitive-bullshit/ai-safety-doom/main/public/game/audio/player-pain-1.wav',
+  'https://raw.githubusercontent.com/transitive-bullshit/ai-safety-doom/main/public/game/audio/player-pain-2.wav'
+];
+const SUPER_VOICES=SUPER_VOICE_FILES.map(src=>{
+  const a=new Audio(src);a.preload='auto';a.volume=.9;return a;
+});
+let lastSuperVoice=-1;
 function saySuperAttack(name,f){
   ANN.stop();
-  return false;
+  if(!sound||!SUPER_VOICES.length)return false;
+  let pick=Math.floor(Math.random()*SUPER_VOICES.length);
+  if(SUPER_VOICES.length>1&&pick===lastSuperVoice)pick=(pick+1)%SUPER_VOICES.length;
+  lastSuperVoice=pick;
+  const a=SUPER_VOICES[pick];
+  try{a.pause();a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.catch)p.catch(()=>{});return true;}catch(_){return false;}
 }
 
 /* ---------- text sprites (rendered once, drawn cheaply every frame) ---------- */
