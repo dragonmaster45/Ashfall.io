@@ -3234,26 +3234,39 @@ const ANN={
   }
 };
 
-/* Speak each super-attack name using the browser's installed speech voices.
-   Character gender selects a matching voice when the device exposes one. */
+/* Cache voices before combat so voice enumeration never blocks a super attack.
+   Avoid cancel() on every attack: Android/Chrome can delay the next utterance after it. */
+let SUPER_SPEECH_VOICES=[];
+let SUPER_SPEECH_ACTIVE=null;
+function refreshSuperSpeechVoices(){
+  try{SUPER_SPEECH_VOICES=window.speechSynthesis?window.speechSynthesis.getVoices():[];}catch(_){SUPER_SPEECH_VOICES=[];}
+}
+refreshSuperSpeechVoices();
+if(window.speechSynthesis){
+  window.speechSynthesis.onvoiceschanged=refreshSuperSpeechVoices;
+  document.addEventListener('DOMContentLoaded',refreshSuperSpeechVoices,{once:true});
+}
+/* Speak the attack name immediately; use cached gender-matched voices where available. */
 function saySuperAttack(name,f){
-  ANN.stop();
   if(!sound||!name||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
   try{
     const synth=window.speechSynthesis;
-    synth.cancel();
     const female=!!(f&&f.ch&&f.ch.fem);
     const utterance=new SpeechSynthesisUtterance(String(name));
     utterance.lang='en-US';
-    utterance.rate=.9;
-    utterance.pitch=female?1.12:.82;
+    utterance.rate=1.04;
+    utterance.pitch=female?1.12:.88;
     utterance.volume=.95;
-    const voices=synth.getVoices();
     const femaleVoice=/female|woman|zira|samantha|karen|victoria|aria|jenny|susan|hazel|sara|linda/i;
     const maleVoice=/male|man|david|mark|guy|daniel|alex|fred|james|george|richard|aaron/i;
-    const preferred=voices.find(v=>(female?femaleVoice:maleVoice).test(v.name));
-    const english=voices.find(v=>/^en(-|_)/i.test(v.lang));
+    const preferred=SUPER_SPEECH_VOICES.find(v=>(female?femaleVoice:maleVoice).test(v.name));
+    const english=SUPER_SPEECH_VOICES.find(v=>/^en(-|_)/i.test(v.lang));
     if(preferred||english)utterance.voice=preferred||english;
+    /* Only interrupt when a previous attack callout is actually still speaking. */
+    if(synth.speaking||synth.pending)synth.cancel();
+    SUPER_SPEECH_ACTIVE=utterance;
+    utterance.onend=()=>{if(SUPER_SPEECH_ACTIVE===utterance)SUPER_SPEECH_ACTIVE=null;};
+    utterance.onerror=()=>{if(SUPER_SPEECH_ACTIVE===utterance)SUPER_SPEECH_ACTIVE=null;};
     synth.speak(utterance);
     return true;
   }catch(_){return false;}
@@ -3968,7 +3981,7 @@ function startMove(f,name){
   if(name===f.id+'_sb')f.s2cd=180;
   if(name===f.id+'_sa')f.s1cd=120;
   setSt(f,'attack');
-  if(f.mv.sup){f.meter=0;G.cine={t:0,len:f.ch.blade?78:60,f,name:f.mv.nm||f.ch.sp.su,mv:name};f.inv=Math.max(f.inv,f.ch.blade?100:64);sfx('super');saySuperAttack(f.mv.nm||f.ch.sp.su,f);}
+  if(f.mv.sup){f.meter=0;G.cine={t:0,len:f.ch.blade?78:60,f,name:f.mv.nm||f.ch.sp.su,mv:name};f.inv=Math.max(f.inv,f.ch.blade?100:64);saySuperAttack(f.mv.nm||f.ch.sp.su,f);sfx('super');}
   if(f.mv.invf)f.inv=Math.max(f.inv,f.mv.invf);
   sfx('whoosh',f.id);
   if(/_s[abu]$/.test(name))sfx('voice',f.id);
