@@ -3080,14 +3080,7 @@ function sfx(type,who){
         noise(.12,2400,900,.045,1.8);
         break;
       }
-      case'ko':{
-        /* Original KO cue: compact bass impact, descending strike and short metallic tail. */
-        tone('sine',112,34,.52,.32);
-        tone('triangle',520,92,.24,.13);
-        tone('sine',1480,420,.28,.055);
-        noise(.16,1250,180,.12,.8);
-        break;
-      }
+      case'ko':tone('sawtooth',200,36,.8,.2);noise(.5,900,100,.25,.5);tone('sine',70,30,.9,.4);break;
       case'go':tone('triangle',330,660,.25,.12);break;
       case'fire':noise(.34,300,1600,.14,.6);tone('sawtooth',160,420,.25,.07);break;
       case'zap':tone('sawtooth',1100,200,.18,.09);noise(.1,3000,800,.08,1);break;
@@ -3170,10 +3163,10 @@ function afterRound(){
      end = overlay fully gone.
    ===================================================================== */
 const CUE={
-  r1:{wordT:14,numT:46,fight:96, go:126,end:172},
-  r2:{wordT:18,numT:64,fight:156,go:186,end:232},
-  rf:{wordT:6,numT:38,gong:96,fight:138,go:168,end:216},
-  ko:{},
+  r1:{file:'audio/mk-round-1-ffight.mp3',wordT:14,numT:46,fight:96,go:126,end:172},
+  r2:{file:'audio/mk-round-2-fight.mp3',wordT:18,numT:64,fight:156,go:186,end:232},
+  rf:{file:'audio/mk-round-final-fight-gong.mp3',wordT:6,numT:38,gong:96,fight:138,go:168,end:216},
+  ko:{file:'audio/k-o-sound-effect.mp3'},
 
 };
 const rkOf=n=>n>=3?'rf':(n===2?'r2':'r1');
@@ -3236,31 +3229,34 @@ const ANN={
   onSoundToggle(on){
     if(!on){
       this.stop();
-      try{SUPER_VOICES.forEach(a=>{a.pause();a.currentTime=0;});}catch(_){}
+      try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(_){}
     }
   }
 };
 
-
-/* Human-recorded combat vocals from HaelDB via OpenGameArt (CC0 1.0).
-   These are real male fighter grunts, NOT spoken attack names and NOT TTS.
-   Source/licence: audio/SUPER_VOICE_CREDITS.md */
-const SUPER_VOICE_FILES=[
-  'https://raw.githubusercontent.com/transitive-bullshit/ai-safety-doom/main/public/game/audio/player-pain-1.wav',
-  'https://raw.githubusercontent.com/transitive-bullshit/ai-safety-doom/main/public/game/audio/player-pain-2.wav'
-];
-const SUPER_VOICES=SUPER_VOICE_FILES.map(src=>{
-  const a=new Audio(src);a.preload='auto';a.volume=.9;return a;
-});
-let lastSuperVoice=-1;
+/* Speak each super-attack name using the browser's installed speech voices.
+   Character gender selects a matching voice when the device exposes one. */
 function saySuperAttack(name,f){
   ANN.stop();
-  if(!sound||!SUPER_VOICES.length)return false;
-  let pick=Math.floor(Math.random()*SUPER_VOICES.length);
-  if(SUPER_VOICES.length>1&&pick===lastSuperVoice)pick=(pick+1)%SUPER_VOICES.length;
-  lastSuperVoice=pick;
-  const a=SUPER_VOICES[pick];
-  try{a.pause();a.currentTime=0;a.volume=.9;const p=a.play();if(p&&p.catch)p.catch(()=>{});return true;}catch(_){return false;}
+  if(!sound||!name||!window.speechSynthesis||!window.SpeechSynthesisUtterance)return false;
+  try{
+    const synth=window.speechSynthesis;
+    synth.cancel();
+    const female=!!(f&&f.ch&&f.ch.fem);
+    const utterance=new SpeechSynthesisUtterance(String(name));
+    utterance.lang='en-US';
+    utterance.rate=.9;
+    utterance.pitch=female?1.12:.82;
+    utterance.volume=.95;
+    const voices=synth.getVoices();
+    const femaleVoice=/female|woman|zira|samantha|karen|victoria|aria|jenny|susan|hazel|sara|linda/i;
+    const maleVoice=/male|man|david|mark|guy|daniel|alex|fred|james|george|richard|aaron/i;
+    const preferred=voices.find(v=>(female?femaleVoice:maleVoice).test(v.name));
+    const english=voices.find(v=>/^en(-|_)/i.test(v.lang));
+    if(preferred||english)utterance.voice=preferred||english;
+    synth.speak(utterance);
+    return true;
+  }catch(_){return false;}
 }
 
 /* ---------- text sprites (rendered once, drawn cheaply every frame) ---------- */
@@ -3331,8 +3327,7 @@ const PRES={
     this.reset();this.kind=kind;this.warm();
     if(kind==='intro'){
       this.rk=rkOf(G.round);this.cfg=CUE[this.rk];
-      this.annFailed=false;
-      sfx('round',this.rk);
+      this.annFailed=!ANN.play(this.rk,ANN.match+':'+this.rk+':'+G.round);
     }else{
       this.cfg=CUE.ko;
     }
@@ -3340,8 +3335,7 @@ const PRES={
   /* K.O.: returns true if the supplied KO sound is playing (otherwise caller falls back to the old synth) */
   beginKO(){
     this.begin('ko');
-    sfx('ko');
-    return true;
+    return ANN.play('ko',ANN.match+':ko:'+G.round);
   },
   audioFailed(kind){
     if(kind==='ko'){sfx('ko');}else this.annFailed=true;
