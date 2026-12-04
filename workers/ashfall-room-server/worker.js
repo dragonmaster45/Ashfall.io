@@ -68,6 +68,13 @@ export class Room {
   async webSocketClose(ws){
     const a=ws.deserializeAttachment();
     if(!a)return;
+    // Tell the remaining player that their opponent disconnected.
+    for(const peer of this.state.getWebSockets()){
+      const other=peer.deserializeAttachment();
+      if(other&&other.id!==a.id){
+        try{peer.send(JSON.stringify({t:"peerleft",d:{peer:a.id}}));}catch{}
+      }
+    }
     const seats=await this.state.storage.get("seats")||{};
     for(const s of Object.values(seats))if(s.id===a.id)s.lastSeen=Date.now();
     await this.state.storage.put("seats",seats);
