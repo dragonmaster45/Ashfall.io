@@ -3158,6 +3158,7 @@ const ANN={
   stop(){
     const a=this.cur;this.cur=null;
     if(a){a.__real=false;try{a.pause();a.currentTime=0;}catch(_){}}
+    try{if(window.speechSynthesis)window.speechSynthesis.cancel();}catch(_){}
   },
   /* returns true when playback was started (or was already started for this key) */
   play(kind,key){
@@ -3180,6 +3181,21 @@ const ANN={
   },
   onSoundToggle(on){if(!on)this.stop();}
 };
+
+
+/* Each fighter calls their own super by name. Uses the device's speech engine,
+   so no single shared male/female recording is reused for the whole roster. */
+function saySuperAttack(name,f){
+  ANN.stop();
+  if(!sound||!name||!window.speechSynthesis||typeof SpeechSynthesisUtterance==='undefined')return false;
+  try{
+    const u=new SpeechSynthesisUtterance(String(name));
+    const base=VOICE[f.id]||300;
+    u.lang='en-US';u.rate=.92;u.pitch=Math.max(.72,Math.min(1.38,.78+base/1000));
+    if(f.ch&&f.ch.fem)u.pitch=Math.max(1.08,u.pitch);
+    u.volume=1;window.speechSynthesis.speak(u);return true;
+  }catch(_){return false;}
+}
 
 /* ---------- text sprites (rendered once, drawn cheaply every frame) ---------- */
 const PFONT='"Barlow Condensed","Impact","Arial Black",sans-serif';
@@ -3890,7 +3906,7 @@ function startMove(f,name){
   if(name===f.id+'_sb')f.s2cd=180;
   if(name===f.id+'_sa')f.s1cd=120;
   setSt(f,'attack');
-  if(f.mv.sup){f.meter=0;G.cine={t:0,len:f.ch.blade?78:60,f,name:f.mv.nm||f.ch.sp.su,mv:name};f.inv=Math.max(f.inv,f.ch.blade?100:64);sfx('super');ANN.play(SUPER_VOICE[f.id]||'supM','super:'+ANN.match+':'+f.id+':'+G.sim);}
+  if(f.mv.sup){f.meter=0;G.cine={t:0,len:f.ch.blade?78:60,f,name:f.mv.nm||f.ch.sp.su,mv:name};f.inv=Math.max(f.inv,f.ch.blade?100:64);sfx('super');saySuperAttack(f.mv.nm||f.ch.sp.su,f);}
   if(f.mv.invf)f.inv=Math.max(f.inv,f.mv.invf);
   sfx('whoosh',f.id);
   if(/_s[abu]$/.test(name))sfx('voice',f.id);
