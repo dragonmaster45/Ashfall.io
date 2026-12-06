@@ -8952,7 +8952,7 @@ function createColyseusRoomApi(){
 
     /* ---- WebRTC P2P: inputs and ping/pong go straight peer-to-peer; the Colyseus relay is the fallback ---- */
     const ICE_SERVERS=(Array.isArray(window.ICE_SERVERS)&&window.ICE_SERVERS.length)?window.ICE_SERVERS:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302','stun:stun.cloudflare.com:3478']}];
-    const rtc={pc:null,dc:null,open:false,failed:false,peerId:null,lastRx:0,relayN:0,hiTimer:0,connTimer:0,watch:0,pendingIce:[],q:Promise.resolve()};
+    const rtc={pc:null,dc:null,open:false,failed:false,peerId:null,lastRx:0,hiTimer:0,connTimer:0,watch:0,pendingIce:[],q:Promise.resolve()};
     const setP2P=v=>{try{NET.p2p=v;}catch(_){}};
     const sigSend=(k,str)=>{if(!room)return;try{room.send('sig',str===undefined?{k}:{k,s:str});}catch(_){}};
     function rtcClose(resetFailed){
@@ -9017,7 +9017,7 @@ function createColyseusRoomApi(){
       if(m.k==='hi'&&host){
         if(rtc.pc&&rtc.peerId===peer)return;
         const pc=rtcNewPc(peer);
-        rtcAttach(pc.createDataChannel('g',{ordered:false,maxRetransmits:1}));
+        rtcAttach(pc.createDataChannel('g',{ordered:false,maxRetransmits:0}));
         await pc.setLocalDescription(await pc.createOffer());
         sigSend('offer',JSON.stringify(pc.localDescription));
       }else if(m.k==='offer'&&!host&&typeof m.s==='string'){
@@ -9106,11 +9106,11 @@ function createColyseusRoomApi(){
       emit(event,data){
         if(!room)return Promise.reject(new Error('Not connected'));
         try{
-          if(rtc.open&&rtc.dc&&rtc.dc.readyState==='open'&&rtc.dc.bufferedAmount<65536){
+          if(rtc.open&&rtc.dc&&rtc.dc.readyState==='open'&&rtc.dc.bufferedAmount<16384){
             try{
               if(event==='inp'){
                 rtc.dc.send(JSON.stringify({e:'inp',d:data}));
-                if(++rtc.relayN%3!==0)return Promise.resolve(); // relay every third packet as a fast recovery path
+                return Promise.resolve(); // P2P is the primary path; the relay is used only when P2P is unavailable or congested
               }else if(event==='lob'&&data&&(data.t==='ping'||data.t==='pong')){
                 rtc.dc.send(JSON.stringify({e:'lob',d:data}));
                 return Promise.resolve();
