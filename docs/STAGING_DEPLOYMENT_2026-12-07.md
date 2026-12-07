@@ -6,8 +6,9 @@
 - URL: https://ashfall-room-server-staging.aryannangude07.workers.dev
 - Durable Object class: `Room`
 - Separate SQLite namespace: `ashfall-room-server-staging_Room`
-- Latest migration tag: `v4`
-- Worker deployment confirmed by Cloudflare API on 2026-12-07.
+- Latest migration tag: `v5`
+- Worker deployment confirmed by Cloudflare API on 2026-12-07. The `workers.dev` subdomain was separately enabled for this staging script; preview URLs remain disabled.
+- The dedicated `workers.dev` URL is enabled for staging only; preview URLs remain disabled.
 - No custom domain, production route, or production namespace is attached.
 - The live game client still points to `ashfall-room-server`; no client file or production Worker was changed.
 
