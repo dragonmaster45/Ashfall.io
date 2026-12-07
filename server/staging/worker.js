@@ -41,6 +41,31 @@ function validSignal(d) {
   if (typeof d.s !== "string" || d.s.length === 0 || d.s.length > 8192) return false;
   try { return validTree(JSON.parse(d.s)); } catch { return false; }
 }
+function validLobby(d) {
+  if (!isPlainObject(d) || typeof d.t !== "string") return false;
+  const keys = (...allowed) => Object.keys(d).every(key => allowed.includes(key));
+  const shortString = value => typeof value === "string" && value.length > 0 && value.length <= 64;
+  const validMid = value => Number.isSafeInteger(value) && value >= 0 && value <= 999999999;
+  switch (d.t) {
+    case "join": return keys("t", "pick") && shortString(d.pick);
+    case "lobby": return keys("t", "pick", "arena") && shortString(d.pick) && shortString(d.arena);
+    case "pick": return keys("t", "pick", "ready") && shortString(d.pick) && typeof d.ready === "boolean";
+    case "ready":
+      if (keys("t", "mid") && validMid(d.mid)) return true;
+      return keys("t", "ready", "pick") && typeof d.ready === "boolean" && shortString(d.pick);
+    case "delay": return keys("t", "dl") && Number.isInteger(d.dl) && d.dl >= 1 && d.dl <= 8;
+    case "ping":
+    case "pong": return keys("t", "ts") && Number.isFinite(d.ts) && d.ts >= 0;
+    case "bye": return keys("t");
+    case "arena": return keys("t", "arena") && shortString(d.arena);
+    case "rematch": return keys("t", "pick") && shortString(d.pick);
+    case "start":
+      return keys("t", "mid", "hp", "gp", "dl", "arena") &&
+        validMid(d.mid) && shortString(d.hp) && shortString(d.gp) &&
+        Number.isInteger(d.dl) && d.dl >= 1 && d.dl <= 8 && shortString(d.arena);
+    default: return false;
+  }
+}
 async function readJsonLimited(request, maxBytes) {
   if (Number(request.headers.get("Content-Length") || 0) > maxBytes) return null;
   const reader = request.body?.getReader();
@@ -212,6 +237,7 @@ export class Room {
     if (!validTree(parsed.d)) return;
     if (parsed.t === "inp" && !validInput(parsed.d)) return;
     if (parsed.t === "sig" && !validSignal(parsed.d)) return;
+    if (parsed.t === "lob" && !validLobby(parsed.d)) return;
 
     const key = attachment.id + ":" + parsed.t;
     const config = parsed.t === "inp" ? { window: 1000, max: 110 } : parsed.t === "sig" ? { window: 10000, max: 100 } : { window: 10000, max: 60 };
