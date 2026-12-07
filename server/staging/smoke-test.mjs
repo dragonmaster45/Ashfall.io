@@ -110,6 +110,7 @@ try {
   const peerLeft = waitForSocketMessage(first.socket, message => message?.t === "peerleft" && message.d?.peer === joined.body.id, "peer disconnect");
   second.socket.close();
   await peerLeft;
+  await new Promise(resolve => setTimeout(resolve, 200)); // let the Durable Object close handler finish before reconnecting
 
   const rejoined = waitForSocketMessage(first.socket, message => message?.t === "peerjoin" && message.d?.peer === joined.body.id, "peer reconnect");
   const secondAgain = connectSeat(joined.body);
