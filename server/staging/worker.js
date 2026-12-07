@@ -95,9 +95,12 @@ export class Room {
       const max = Number(body.max);
       const expiresAt = Number(body.expiresAt);
       if (!Number.isInteger(max) || max < 1 || max > 1000 || !Number.isFinite(expiresAt)) return json({ error: "Bad limit config" }, 400);
-      const count = (await this.state.storage.get("rate_count") || 0) + 1;
-      await this.state.storage.put("rate_count", count);
-      await this.state.storage.put("rate_expires", expiresAt);
+      const count = await this.state.storage.transaction(async tx => {
+        const next = (await tx.get("rate_count") || 0) + 1;
+        await tx.put("rate_count", next);
+        await tx.put("rate_expires", expiresAt);
+        return next;
+      });
       await this.state.storage.setAlarm(expiresAt + 30000);
       return json({ allowed: count <= max, remaining: Math.max(0, max - count), retryAfter: Math.max(1, Math.ceil((expiresAt - Date.now()) / 1000)) });
     }
@@ -141,22 +144,25 @@ export class Room {
       const body = await request.json().catch(() => ({}));
       const code = String(body.code || "").toUpperCase();
       if (!/^[A-Z]{6}$/.test(code)) return json({ error: "Invalid room code" }, 400);
-      const seats = await this.state.storage.get("seats") || {};
-      if (url.pathname === "/create") {
-        if (seats.p1) return json({ error: "Room already exists" }, 409);
+      const result = await this.state.storage.transaction(async tx => {
+        const seats = await tx.get("seats") || {};
+        if (url.pathname === "/create") {
+          if (seats.p1) return { error: "Room already exists", status: 409 };
+          const id = crypto.randomUUID(), token = makeToken();
+          seats.p1 = { id, token, lastSeen: Date.now() };
+          await tx.put("seats", seats);
+          return { seat: { code, id, token } };
+        }
+        if (!seats.p1) return { error: "Room not found", status: 404 };
+        if (seats.p2) return { error: "Room is full", status: 409 };
         const id = crypto.randomUUID(), token = makeToken();
-        seats.p1 = { id, token, lastSeen: Date.now() };
-        await this.state.storage.put("seats", seats);
-        await this.state.storage.setAlarm(Date.now() + 900000);
-        return json({ code, id, token });
-      }
-      if (!seats.p1) return json({ error: "Room not found" }, 404);
-      if (seats.p2) return json({ error: "Room is full" }, 409);
-      const id = crypto.randomUUID(), token = makeToken();
-      seats.p2 = { id, token, lastSeen: Date.now() };
-      await this.state.storage.put("seats", seats);
+        seats.p2 = { id, token, lastSeen: Date.now() };
+        await tx.put("seats", seats);
+        return { seat: { code, id, token } };
+      });
+      if (result.error) return json({ error: result.error }, result.status);
       await this.state.storage.setAlarm(Date.now() + 900000);
-      return json({ code, id, token });
+      return json(result.seat);
     }
 
     if (url.pathname === "/ws") {
@@ -231,9 +237,11 @@ export class Room {
         try { peer.send(JSON.stringify({ t: "peerleft", d: { peer: attachment.id } })); } catch {}
       }
     }
-    const seats = await this.state.storage.get("seats") || {};
-    for (const seat of Object.values(seats)) if (seat.id === attachment.id) seat.lastSeen = Date.now();
-    await this.state.storage.put("seats", seats);
+    await this.state.storage.transaction(async tx => {
+      const seats = await tx.get("seats") || {};
+      for (const seat of Object.values(seats)) if (seat.id === attachment.id) seat.lastSeen = Date.now();
+      await tx.put("seats", seats);
+    });
     await this.state.storage.setAlarm(Date.now() + 900000);
   }
   async webSocketError(ws) { await this.webSocketClose(ws); }
@@ -244,17 +252,20 @@ export class Room {
       await this.state.storage.delete("rate_count");
       await this.state.storage.delete("rate_expires");
     }
-    const seats = await this.state.storage.get("seats") || {};
     const active = new Set();
     for (const socket of this.state.getWebSockets()) {
       const attachment = socket.deserializeAttachment();
       if (attachment?.id) active.add(attachment.id);
     }
-    for (const key of ["p1", "p2"]) {
-      if (seats[key] && !active.has(seats[key].id) && Date.now() - seats[key].lastSeen > 900000) delete seats[key];
-    }
-    await this.state.storage.put("seats", seats);
-    if (Object.keys(seats).length || (rateExpires && Date.now() < rateExpires + 30000)) {
+    const remainingSeats = await this.state.storage.transaction(async tx => {
+      const seats = await tx.get("seats") || {};
+      for (const key of ["p1", "p2"]) {
+        if (seats[key] && !active.has(seats[key].id) && Date.now() - seats[key].lastSeen > 900000) delete seats[key];
+      }
+      await tx.put("seats", seats);
+      return Object.keys(seats).length;
+    });
+    if (remainingSeats || (rateExpires && Date.now() < rateExpires + 30000)) {
       await this.state.storage.setAlarm(Date.now() + 900000);
     }
   }
