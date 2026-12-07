@@ -18,9 +18,7 @@
 - Stable staging preview: https://crazygames-prep.ashfall-io.pages.dev
 - The `crazygames-prep` branch's `config.js` points to the staging Worker.
 - The `main` branch's `config.js` still points to `https://ashfall-room-server.aryannangude07.workers.dev`.
-- Staging Worker `ALLOWED_ORIGINS` is exactly:
-  - `https://ashfall-io.pages.dev`
-  - `https://crazygames-prep.ashfall-io.pages.dev`
+- Staging Worker `ALLOWED_ORIGINS` is exactly `https://crazygames-prep.ashfall-io.pages.dev`. The production website origin is deliberately denied by staging.
 - An unapproved origin is rejected with HTTP 403.
 - Production Worker `ashfall-room-server` and its Durable Object namespace were not changed by staging setup.
 
@@ -44,7 +42,7 @@ https://github.com/dragonmaster45/Ashfall.io/actions/runs/47874885600
 
 The test suite verifies:
 - Staging health endpoint returns HTTP 200 and identifies itself as staging.
-- The verified production and staging preview origins pass CORS preflight; an unapproved origin is denied.
+- Only the staging preview origin passes CORS preflight; both the production website origin and an unrelated origin are denied.
 - Room creation succeeds, a second seat joins, and a third seat is rejected.
 - Two simultaneous quick-match requests are assigned to the same room with different seat IDs.
 - Invalid WebSocket seat tokens are rejected.
