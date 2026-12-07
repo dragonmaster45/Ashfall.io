@@ -17,6 +17,13 @@ assert.equal(health.response.status, 200, "health endpoint should respond 200");
 assert.equal(health.body.ok, true, "health response should report ok");
 assert.equal(health.body.staging, true, "must hit the staging Worker");
 
+const allowedOrigin = await request("/api/create", {
+  method: "OPTIONS",
+  headers: { Origin: "https://ashfall-io.pages.dev", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" }
+});
+assert.equal(allowedOrigin.response.status, 204, "verified Ashfall website origin should pass preflight");
+assert.equal(allowedOrigin.response.headers.get("Access-Control-Allow-Origin"), "https://ashfall-io.pages.dev", "allowlist must return only the exact verified origin");
+
 const deniedOrigin = await request("/api/create", {
   method: "OPTIONS",
   headers: { Origin: "https://not-allowed.example", "Access-Control-Request-Method": "POST" }
