@@ -187,18 +187,26 @@ export class Room {
 
   async webSocketMessage(ws, message) {
     if (typeof message !== "string") { try { ws.close(1003, "text messages only"); } catch {} return; }
-    if (message === "ping") { try { ws.send("pong"); } catch {} return; }
     if (message.length > 8192) { try { ws.close(1009, "message too large"); } catch {} return; }
+    const attachment = ws.deserializeAttachment();
+    if (!attachment?.id) return;
+
+    const now = Date.now();
+    const allKey = attachment.id + ":all";
+    let allBucket = this.messageRates.get(allKey);
+    if (!allBucket || now - allBucket.start >= 1000) allBucket = { start: now, count: 0 };
+    allBucket.count++;
+    this.messageRates.set(allKey, allBucket);
+    if (allBucket.count > 160) { try { ws.close(1013, "message rate exceeded"); } catch {} return; }
+
+    if (message === "ping") { try { ws.send("pong"); } catch {} return; }
     let parsed;
     try { parsed = JSON.parse(message); } catch { return; }
     if (!parsed || !["lob", "inp", "sig"].includes(parsed.t) || !isPlainObject(parsed.d)) return;
     if (!validTree(parsed.d)) return;
     if (parsed.t === "inp" && !validInput(parsed.d)) return;
     if (parsed.t === "sig" && !validSignal(parsed.d)) return;
-    const attachment = ws.deserializeAttachment();
-    if (!attachment?.id) return;
 
-    const now = Date.now();
     const key = attachment.id + ":" + parsed.t;
     const config = parsed.t === "inp" ? { window: 1000, max: 110 } : parsed.t === "sig" ? { window: 10000, max: 100 } : { window: 10000, max: 60 };
     let bucket = this.messageRates.get(key);
