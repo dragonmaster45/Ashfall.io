@@ -10,7 +10,7 @@
     "traces": { "enabled": true, "head_sampling_rate": 0.01, "persist": false }
   },
   "vars": {
-    "ALLOWED_ORIGINS": "https://ashfall-io.pages.dev,https://crazygames-prep.ashfall-io.pages.dev"
+    "ALLOWED_ORIGINS": "https://crazygames-prep.ashfall-io.pages.dev"
   },
   "durable_objects": {
     "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
