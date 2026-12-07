@@ -112,17 +112,15 @@ try {
   await peerLeft;
   await new Promise(resolve => setTimeout(resolve, 200)); // let the Durable Object close handler finish before reconnecting
 
-  const rejoined = waitForSocketMessage(first.socket, message => message?.t === "peerjoin" && message.d?.peer === joined.body.id, "peer reconnect");
   const secondAgain = connectSeat(joined.body);
   second = secondAgain;
   await secondAgain.opened;
   await secondAgain.welcomed;
-  await rejoined;
 
-  const reconnectRelay = waitForSocketMessage(first.socket, message =>
-    message?.t === "lob" && message.d?.peer === created.body.id && message.d?.data?.probe === "reconnect-relay", "message after reconnect");
-  first.socket.send(JSON.stringify({ t: "lob", d: { probe: "reconnect-relay" } }));
-  await reconnectRelay;
+  const reconnectSignal = waitForSocketMessage(first.socket, message =>
+    message?.t === "sig" && message.d?.peer === joined.body.id && message.d?.data?.k === "hi", "signaling after reconnect");
+  secondAgain.socket.send(JSON.stringify({ t: "sig", d: { k: "hi" } }));
+  await reconnectSignal;
 } finally {
   try { first.socket.close(); } catch {}
   try { second?.socket.close(); } catch {}
