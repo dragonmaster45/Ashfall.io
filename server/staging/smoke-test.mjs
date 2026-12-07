@@ -62,4 +62,69 @@ const full = await request("/api/join", {
 });
 assert.equal(full.response.status, 409, "third seat must be rejected");
 
-console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 7 });
+if (typeof WebSocket !== "function") throw new Error("Node WebSocket support is required for relay tests");
+const waitForSocketMessage = (socket, predicate, label, timeoutMs = 5000) => new Promise((resolve, reject) => {
+  const timer = setTimeout(() => {
+    socket.removeEventListener("message", onMessage);
+    reject(new Error("Timed out waiting for WebSocket " + label));
+  }, timeoutMs);
+  const onMessage = event => {
+    let value;
+    try { value = JSON.parse(String(event.data)); } catch { value = String(event.data); }
+    if (!predicate(value)) return;
+    clearTimeout(timer);
+    socket.removeEventListener("message", onMessage);
+    resolve(value);
+  };
+  socket.addEventListener("message", onMessage);
+});
+const connectSeat = seat => {
+  const wsUrl = base.replace(/^https:/, "wss:") + "/ws/" + code +
+    "?id=" + encodeURIComponent(seat.id) + "&token=" + encodeURIComponent(seat.token);
+  const socket = new WebSocket(wsUrl);
+  const opened = new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("WebSocket connection timed out")), 5000);
+    socket.addEventListener("open", () => { clearTimeout(timer); resolve(); }, { once: true });
+    socket.addEventListener("error", () => { clearTimeout(timer); reject(new Error("WebSocket connection failed")); }, { once: true });
+  });
+  const welcomed = waitForSocketMessage(socket, message => message?.t === "welcome", "welcome");
+  return { socket, opened, welcomed };
+};
+
+const first = connectSeat(created.body);
+let second;
+try {
+  await first.opened;
+  await first.welcomed;
+  const firstPeerJoin = waitForSocketMessage(first.socket, message => message?.t === "peerjoin" && message.d?.peer === joined.body.id, "peer join");
+  second = connectSeat(joined.body);
+  await second.opened;
+  await second.welcomed;
+  await firstPeerJoin;
+
+  const firstRelay = waitForSocketMessage(second.socket, message =>
+    message?.t === "lob" && message.d?.peer === created.body.id && message.d?.data?.probe === "staging-relay", "relayed game message");
+  first.socket.send(JSON.stringify({ t: "lob", d: { probe: "staging-relay" } }));
+  await firstRelay;
+
+  const peerLeft = waitForSocketMessage(first.socket, message => message?.t === "peerleft" && message.d?.peer === joined.body.id, "peer disconnect");
+  second.socket.close();
+  await peerLeft;
+
+  const rejoined = waitForSocketMessage(first.socket, message => message?.t === "peerjoin" && message.d?.peer === joined.body.id, "peer reconnect");
+  const secondAgain = connectSeat(joined.body);
+  second = secondAgain;
+  await secondAgain.opened;
+  await secondAgain.welcomed;
+  await rejoined;
+
+  const reconnectRelay = waitForSocketMessage(first.socket, message =>
+    message?.t === "lob" && message.d?.peer === created.body.id && message.d?.data?.probe === "reconnect-relay", "message after reconnect");
+  first.socket.send(JSON.stringify({ t: "lob", d: { probe: "reconnect-relay" } }));
+  await reconnectRelay;
+} finally {
+  try { first.socket.close(); } catch {}
+  try { second?.socket.close(); } catch {}
+}
+
+console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 12, websocket: "two-seat relay and reconnect passed" });
