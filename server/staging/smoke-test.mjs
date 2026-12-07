@@ -86,6 +86,20 @@ const waitForSocketMessage = (socket, predicate, label, timeoutMs = 5000) => new
   };
   socket.addEventListener("message", onMessage);
 });
+const assertNoSocketMessage = (socket, predicate, label, durationMs = 200) => new Promise((resolve, reject) => {
+  let seen = false;
+  const onMessage = event => {
+    let value;
+    try { value = JSON.parse(String(event.data)); } catch { value = String(event.data); }
+    if (predicate(value)) seen = true;
+  };
+  socket.addEventListener("message", onMessage);
+  setTimeout(() => {
+    socket.removeEventListener("message", onMessage);
+    if (seen) reject(new Error("Malformed WebSocket " + label + " was relayed"));
+    else resolve();
+  }, durationMs);
+});
 const connectSeat = seat => {
   const wsUrl = base.replace(/^https:/, "wss:") + "/ws/" + code +
     "?id=" + encodeURIComponent(seat.id) + "&token=" + encodeURIComponent(seat.token);
@@ -130,6 +144,16 @@ try {
   first.socket.send(JSON.stringify({ t: "lob", d: { probe: "staging-relay" } }));
   await firstRelay;
 
+  const invalidInputNotRelayed = assertNoSocketMessage(second.socket, message =>
+    message?.t === "inp" && message.d?.peer === created.body.id, "invalid input frame");
+  first.socket.send(JSON.stringify({ t: "inp", d: { mid: -1, a: 1, k: 2, d: [0, 1] } }));
+  await invalidInputNotRelayed;
+
+  const invalidSignalNotRelayed = assertNoSocketMessage(second.socket, message =>
+    message?.t === "sig" && message.d?.peer === created.body.id, "invalid signaling frame");
+  first.socket.send(JSON.stringify({ t: "sig", d: { k: "offer", s: "not-json" } }));
+  await invalidSignalNotRelayed;
+
   const inputRelay = waitForSocketMessage(second.socket, message =>
     message?.t === "inp" && message.d?.peer === created.body.id && message.d?.data?.mid === 77, "relayed input frame");
   first.socket.send(JSON.stringify({ t: "inp", d: { mid: 77, a: 1, k: 2, d: [0, 1], seq: 1, c: [0, 0] } }));
@@ -154,4 +178,4 @@ try {
   try { second?.socket.close(); } catch {}
 }
 
-console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 16, websocket: "auth, two-seat relay, input relay and reconnect passed", quickMatch: "passed" });
+console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 18, websocket: "auth, malformed input/signaling rejection, two-seat relay, input relay and reconnect passed", quickMatch: "passed" });
