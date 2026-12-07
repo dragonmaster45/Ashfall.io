@@ -61,10 +61,11 @@ Additional client-source tracing on 2026-12-07 found the complete currently obse
 1. Keep the existing `ping` / `pong` heartbeat working.
 2. Validate `inp` shape and bounded arrays; do not enforce a message rate below the existing client cadence.
 3. Validate `sig.k`, JSON parsing, and bounded `s`; cap pending ICE work and signaling frequency.
-4. Validate `lob` event names and event-specific field types; keep a compatibility path for known current event payloads.
-5. Reject unknown top-level message types and malformed envelopes.
-6. Add negative tests for oversized nested objects, invalid numeric fields, invalid SDP/ICE JSON, and unknown event names.
-7. Run real two-device matches after every validation change to confirm the lobby, reconnect, WebRTC setup, and relay fallback still work.
+4. Validate `lob` using an explicit event allowlist: `join`, `lobby`, `pick`, `ready`, `delay`, `ping`, `pong`, `bye`, `arena`, `rematch`, and `start`. Enforce the observed field types and bounded values for each event.
+5. Reject unknown lobby event names, unknown fields on known lobby events, unknown top-level message types, and malformed envelopes.
+6. The staging smoke suite now tests rejection of unknown lobby events, invalid numeric input frames, and malformed SDP/ICE JSON; it also tests valid lobby/input relay and reconnect.
+7. Fighter and arena strings are currently bounded but not checked against the game's canonical fighter/arena registries. Add those checks only after extracting and sharing the exact registries.
+8. Run real two-device matches after every validation change to confirm the lobby, reconnect, WebRTC setup, and relay fallback still work.
 
 ## Important limitation
 
