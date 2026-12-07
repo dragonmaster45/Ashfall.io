@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "ashfall-room-server-staging",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-07",
+  "workers_dev": true,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 0.1, "invocation_logs": false, "persist": false },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01, "persist": false }
+  },
+  "vars": {
+    "ALLOWED_ORIGINS": ""
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "ROOMS", "class_name": "Room" }]
+  },
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room"] },
+    { "tag": "v2" },
+    { "tag": "v3" },
+    { "tag": "v4" },
+    { "tag": "v5" }
+  ]
+}

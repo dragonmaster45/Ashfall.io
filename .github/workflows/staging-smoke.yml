@@ -1,0 +1,29 @@
+name: Ashfall staging smoke test
+
+on:
+  push:
+    branches:
+      - crazygames-prep
+    paths:
+      - "server/staging/**"
+      - ".github/workflows/staging-smoke.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  staging-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out staging branch
+        uses: actions/checkout@v4
+        with:
+          ref: crazygames-prep
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run staging API smoke tests
+        run: node server/staging/smoke-test.mjs
