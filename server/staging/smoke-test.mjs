@@ -24,6 +24,13 @@ const allowedOrigin = await request("/api/create", {
 assert.equal(allowedOrigin.response.status, 204, "verified Ashfall website origin should pass preflight");
 assert.equal(allowedOrigin.response.headers.get("Access-Control-Allow-Origin"), "https://ashfall-io.pages.dev", "allowlist must return only the exact verified origin");
 
+const previewOrigin = await request("/api/create", {
+  method: "OPTIONS",
+  headers: { Origin: "https://crazygames-prep.ashfall-io.pages.dev", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" }
+});
+assert.equal(previewOrigin.response.status, 204, "isolated staging Pages preview should pass preflight");
+assert.equal(previewOrigin.response.headers.get("Access-Control-Allow-Origin"), "https://crazygames-prep.ashfall-io.pages.dev");
+
 const deniedOrigin = await request("/api/create", {
   method: "OPTIONS",
   headers: { Origin: "https://not-allowed.example", "Access-Control-Request-Method": "POST" }
