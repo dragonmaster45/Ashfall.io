@@ -62,6 +62,15 @@ const full = await request("/api/join", {
 });
 assert.equal(full.response.status, 409, "third seat must be rejected");
 
+const quickMatch = async () => request("/api/create", {
+  method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ quick: true })
+});
+const [quickA, quickB] = await Promise.all([quickMatch(), quickMatch()]);
+assert.equal(quickA.response.status, 200, "first quick-match request should create a waiting seat");
+assert.equal(quickB.response.status, 200, "second quick-match request should join the waiting seat");
+assert.equal(quickA.body.code, quickB.body.code, "quick-match players must receive the same room code");
+assert.notEqual(quickA.body.id, quickB.body.id, "quick-match players must receive different seat IDs");
+
 if (typeof WebSocket !== "function") throw new Error("Node WebSocket support is required for relay tests");
 const waitForSocketMessage = (socket, predicate, label, timeoutMs = 5000) => new Promise((resolve, reject) => {
   const timer = setTimeout(() => {
@@ -102,10 +111,30 @@ try {
   await second.welcomed;
   await firstPeerJoin;
 
+  const invalidUrl = base.replace(/^https:/, "wss:") + "/ws/" + code +
+    "?id=" + encodeURIComponent(created.body.id) + "&token=not-a-valid-token";
+  const invalidSocket = new WebSocket(invalidUrl);
+  await new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error("Invalid WebSocket token was not rejected")), 5000);
+    invalidSocket.addEventListener("open", () => {
+      clearTimeout(timer);
+      try { invalidSocket.close(); } catch {}
+      reject(new Error("WebSocket accepted an invalid seat token"));
+    }, { once: true });
+    const rejected = () => { clearTimeout(timer); resolve(); };
+    invalidSocket.addEventListener("error", rejected, { once: true });
+    invalidSocket.addEventListener("close", rejected, { once: true });
+  });
+
   const firstRelay = waitForSocketMessage(second.socket, message =>
     message?.t === "lob" && message.d?.peer === created.body.id && message.d?.data?.probe === "staging-relay", "relayed game message");
   first.socket.send(JSON.stringify({ t: "lob", d: { probe: "staging-relay" } }));
   await firstRelay;
+
+  const inputRelay = waitForSocketMessage(second.socket, message =>
+    message?.t === "inp" && message.d?.peer === created.body.id && message.d?.data?.mid === 77, "relayed input frame");
+  first.socket.send(JSON.stringify({ t: "inp", d: { mid: 77, a: 1, k: 2, d: [0, 1], seq: 1, c: [0, 0] } }));
+  await inputRelay;
 
   const peerLeft = waitForSocketMessage(first.socket, message => message?.t === "peerleft" && message.d?.peer === joined.body.id, "peer disconnect");
   second.socket.close();
@@ -126,4 +155,4 @@ try {
   try { second?.socket.close(); } catch {}
 }
 
-console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 12, websocket: "two-seat relay and reconnect passed" });
+console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 16, websocket: "auth, two-seat relay, input relay and reconnect passed", quickMatch: "passed" });
