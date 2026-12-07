@@ -19,17 +19,16 @@ assert.equal(health.body.staging, true, "must hit the staging Worker");
 
 const allowedOrigin = await request("/api/create", {
   method: "OPTIONS",
-  headers: { Origin: "https://ashfall-io.pages.dev", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" }
-});
-assert.equal(allowedOrigin.response.status, 204, "verified Ashfall website origin should pass preflight");
-assert.equal(allowedOrigin.response.headers.get("Access-Control-Allow-Origin"), "https://ashfall-io.pages.dev", "allowlist must return only the exact verified origin");
-
-const previewOrigin = await request("/api/create", {
-  method: "OPTIONS",
   headers: { Origin: "https://crazygames-prep.ashfall-io.pages.dev", "Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type" }
 });
-assert.equal(previewOrigin.response.status, 204, "isolated staging Pages preview should pass preflight");
-assert.equal(previewOrigin.response.headers.get("Access-Control-Allow-Origin"), "https://crazygames-prep.ashfall-io.pages.dev");
+assert.equal(allowedOrigin.response.status, 204, "isolated staging Pages preview should pass preflight");
+assert.equal(allowedOrigin.response.headers.get("Access-Control-Allow-Origin"), "https://crazygames-prep.ashfall-io.pages.dev");
+
+const productionOrigin = await request("/api/create", {
+  method: "OPTIONS",
+  headers: { Origin: "https://ashfall-io.pages.dev", "Access-Control-Request-Method": "POST" }
+});
+assert.equal(productionOrigin.response.status, 403, "production website must not call the isolated staging Worker");
 
 const deniedOrigin = await request("/api/create", {
   method: "OPTIONS",
