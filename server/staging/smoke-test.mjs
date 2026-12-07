@@ -140,9 +140,15 @@ try {
   });
 
   const firstRelay = waitForSocketMessage(second.socket, message =>
-    message?.t === "lob" && message.d?.peer === created.body.id && message.d?.data?.probe === "staging-relay", "relayed game message");
-  first.socket.send(JSON.stringify({ t: "lob", d: { probe: "staging-relay" } }));
+    message?.t === "lob" && message.d?.peer === created.body.id &&
+    message.d?.data?.t === "ping" && message.d?.data?.ts === 123.4, "relayed valid lobby event");
+  first.socket.send(JSON.stringify({ t: "lob", d: { t: "ping", ts: 123.4 } }));
   await firstRelay;
+
+  const invalidLobbyNotRelayed = assertNoSocketMessage(second.socket, message =>
+    message?.t === "lob" && message.d?.peer === created.body.id, "unknown lobby event");
+  first.socket.send(JSON.stringify({ t: "lob", d: { t: "debug", payload: "unexpected" } }));
+  await invalidLobbyNotRelayed;
 
   const invalidInputNotRelayed = assertNoSocketMessage(second.socket, message =>
     message?.t === "inp" && message.d?.peer === created.body.id, "invalid input frame");
@@ -178,4 +184,4 @@ try {
   try { second?.socket.close(); } catch {}
 }
 
-console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 18, websocket: "auth, malformed input/signaling rejection, two-seat relay, input relay and reconnect passed", quickMatch: "passed" });
+console.log("Ashfall staging smoke tests passed:", { base, roomCode: code, checks: 20, websocket: "auth, malformed lobby/input/signaling rejection, two-seat relay, input relay and reconnect passed", quickMatch: "passed" });
