@@ -38,7 +38,8 @@ function validInput(d) {
 function validSignal(d) {
   if (!isPlainObject(d) || !["hi", "offer", "answer", "ice"].includes(d.k)) return false;
   if (d.k === "hi") return d.s === undefined;
-  return typeof d.s === "string" && d.s.length > 0 && d.s.length <= 8192;
+  if (typeof d.s !== "string" || d.s.length === 0 || d.s.length > 8192) return false;
+  try { return validTree(JSON.parse(d.s)); } catch { return false; }
 }
 async function readJsonLimited(request, maxBytes) {
   if (Number(request.headers.get("Content-Length") || 0) > maxBytes) return null;
@@ -76,9 +77,9 @@ async function applyRateLimit(env, ip, action, max, windowMs) {
 function clientIp(request) {
   return request.headers.get("CF-Connecting-IP") || "unknown";
 }
-async function rateGate(request, env, action, max, windowMs) {
+async function rateGate(request, env, action, max, windowMs, headers = {}) {
   const result = await applyRateLimit(env, clientIp(request), action, max, windowMs);
-  return result.allowed ? null : json({ error: "Too many requests", retryAfter: result.retryAfter }, 429, { "Retry-After": String(result.retryAfter) });
+  return result.allowed ? null : json({ error: "Too many requests", retryAfter: result.retryAfter }, 429, { "Retry-After": String(result.retryAfter), ...headers });
 }
 
 export class Room {
@@ -274,7 +275,7 @@ export default {
       if (!quick && !/^[A-Z]{6}$/.test(code)) return json({ error: "Invalid room code" }, 400, origin.headers);
 
       const action = quick ? "quick" : url.pathname === "/api/create" ? "create" : "join";
-      const limited = await rateGate(request, env, action, quick ? 5 : action === "join" ? 12 : 8, 60000);
+      const limited = await rateGate(request, env, action, quick ? 5 : action === "join" ? 12 : 8, 60000, origin.headers);
       if (limited) return limited;
 
       if (quick) {
@@ -294,7 +295,7 @@ export default {
       if (request.method !== "GET") return json({ error: "GET required" }, 405, origin.headers);
       const code = decodeURIComponent(url.pathname.slice(4)).toUpperCase();
       if (!/^[A-Z]{6}$/.test(code)) return json({ error: "Invalid room code" }, 400, origin.headers);
-      const limited = await rateGate(request, env, "websocket", 20, 60000);
+      const limited = await rateGate(request, env, "websocket", 20, 60000, origin.headers);
       if (limited) return limited;
       const stub = env.ROOMS.get(env.ROOMS.idFromName(code));
       const target = new URL("https://room.internal/ws");
