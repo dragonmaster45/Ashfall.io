@@ -30,7 +30,7 @@ The client has a `cleanInp` validator. Observed fields:
 - `d`: array of at most 32 integers, each from 0 to 4095
 - `c`: optional array of exactly 2 integers
 
-The exact semantic ranges for `mid`, `a`, `k`, and `c` need to be confirmed from the game simulation before enforcing tighter bounds. Do not invent these limits. The relay path should validate the observed shape and cap serialized size/frequency while preserving the 45ms client send cadence.
+The exact semantic ranges for `mid`, `a`, `k`, and `c` need to be confirmed from the game simulation before enforcing tighter bounds. Do not invent these limits. The relay path should validate the observed shape and cap serialized size/frequency while preserving the observed input send cadence (approximately 14–71 messages per second depending on the path).
 
 ### `sig` — WebRTC signaling
 
