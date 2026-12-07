@@ -19,6 +19,7 @@
     { "tag": "v1", "new_sqlite_classes": ["Room"] },
     { "tag": "v2" },
     { "tag": "v3" },
-    { "tag": "v4" }
+    { "tag": "v4" },
+    { "tag": "v5" }
   ]
 }
