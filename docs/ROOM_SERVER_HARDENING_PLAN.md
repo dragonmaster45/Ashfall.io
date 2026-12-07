@@ -1,6 +1,6 @@
 # Room Server Hardening Implementation Plan
 
-Status: design and test gate only. This document does not change either deployed Worker.
+Status: isolated staging implementation deployed on 2026-12-07. Production Worker remains unchanged; see `docs/STAGING_DEPLOYMENT_2026-12-07.md`.
 
 ## Confirmed live configuration (2026-12-07)
 
@@ -10,7 +10,7 @@ Status: design and test gate only. This document does not change either deployed
 - The active Worker currently returns wildcard CORS (`Access-Control-Allow-Origin: *`), accepts create/join/quick-match requests without visible application-level throttling, and accepts WebSocket relays with only message-type and size checks.
 - WebSocket seat credentials are carried in query parameters. Keep query-string redaction enabled if observability is ever turned on.
 - The account has no zones visible to this connection, so zone-level rate-limit rules cannot currently be attached through the available account zones.
-- Worker preview URLs are disabled for the active Worker. No staging Worker, Durable Object namespace, or preview environment was created.
+- Worker preview URLs are disabled for the active production Worker. A separate `ashfall-room-server-staging` Worker and SQLite Durable Object namespace now exist with no production routes or bindings. The staging origin allowlist is empty until game origins are verified.
 
 ## Required implementation before production
 
