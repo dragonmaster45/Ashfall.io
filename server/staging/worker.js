@@ -40,6 +40,28 @@ function validSignal(d) {
   if (d.k === "hi") return d.s === undefined;
   return typeof d.s === "string" && d.s.length > 0 && d.s.length <= 8192;
 }
+async function readJsonLimited(request, maxBytes) {
+  if (Number(request.headers.get("Content-Length") || 0) > maxBytes) return null;
+  const reader = request.body?.getReader();
+  if (!reader) return null;
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > maxBytes) { await reader.cancel(); return null; }
+      chunks.push(value);
+    }
+    const bytes = new Uint8Array(size);
+    let offset = 0;
+    for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+    return JSON.parse(new TextDecoder().decode(bytes));
+  } catch {
+    return null;
+  }
+}
 async function applyRateLimit(env, ip, action, max, windowMs) {
   const bucket = Math.floor(Date.now() / windowMs);
   const id = env.ROOMS.idFromName("__rl__:" + action + ":" + ip + ":" + bucket);
@@ -99,6 +121,18 @@ export class Room {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: waiting.code })
       }));
       if (joined.ok) return new Response(joined.body, { status: joined.status, headers: { "Content-Type": "application/json" } });
+      const next = await this.state.storage.transaction(async tx => {
+        const current = await tx.get("quick_waiting");
+        if (!current || now - current.createdAt >= 60000) { await tx.put("quick_waiting", { code, createdAt: now }); return null; }
+        await tx.delete("quick_waiting"); return current;
+      });
+      if (next) {
+        const nextStub = this.env.ROOMS.get(this.env.ROOMS.idFromName(next.code));
+        const retry = await nextStub.fetch(new Request("https://room.internal/join", {
+          method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: next.code })
+        }));
+        if (retry.ok) return new Response(retry.body, { status: retry.status, headers: { "Content-Type": "application/json" } });
+      }
       return json(ownSeat);
     }
 
@@ -233,10 +267,8 @@ export default {
 
     if (url.pathname === "/api/create" || url.pathname === "/api/join") {
       if (request.method !== "POST") return json({ error: "POST required" }, 405, origin.headers);
-      const length = Number(request.headers.get("Content-Length") || 0);
-      if (length > 2048) return json({ error: "Request too large" }, 413, origin.headers);
-      const body = await request.json().catch(() => null);
-      if (!isPlainObject(body)) return json({ error: "Invalid JSON body" }, 400, origin.headers);
+      const body = await readJsonLimited(request, 2048);
+      if (!isPlainObject(body)) return json({ error: "Invalid or oversized JSON body" }, 400, origin.headers);
       const quick = url.pathname === "/api/create" && body.quick === true;
       const code = String(body.code || "").toUpperCase();
       if (!quick && !/^[A-Z]{6}$/.test(code)) return json({ error: "Invalid room code" }, 400, origin.headers);
