@@ -106,6 +106,16 @@ Do not increase ad frequency at the expense of player retention or match quality
 - [ ] CrazyGames preview and QA approval completed.
 - [ ] Full Launch / monetization eligibility confirmed before expecting ad revenue.
 
-## Current next blocker
+## Current release status — 2026-12-07
 
-The most important missing item is the actual Cloudflare Worker / Durable Objects server source (or access to its repository). Until that is reviewed, Ashfall's backend security cannot be certified and the monetized release should not be treated as production-ready.
+The deployed production room Worker was reviewed read-only and a separate staging Worker is deployed with bounded HTTP parsing, endpoint throttles, origin allowlisting, WebSocket message budgets, and event/input/signaling validation. The staging suite currently passes 20 automated checks, including two-seat WebSocket relay and reconnect tests. This is meaningful progress, not a security certification.
+
+The current hard release gates are:
+
+1. **Content rights:** the current roster includes franchise-derived characters and terminology. See [CONTENT_RIGHTS_AUDIT_2026-12-07.md](CONTENT_RIGHTS_AUDIT_2026-12-07.md). Create a separate original-only commercial roster or obtain documented commercial licenses. Verify every audio asset's exact source and license.
+2. **Real browser QA:** test WebRTC negotiation, full match synchronization, reconnects, repeated matches, two separate devices/networks, mobile controls, and latency in actual browsers.
+3. **Backend limits:** review the full live client protocol and perform load/abuse testing. The production Worker still has the documented rate-limit and origin-control findings until a separately approved production rollout.
+4. **Competitive integrity:** the game remains peer-authoritative. Do not advertise server-authoritative anti-cheat or ranked competitive security.
+5. **CrazyGames SDK:** implement v3 lifecycle, mute handling, and ads only in the separate rights-cleared CrazyGames build. Ads must fail open and only be requested at a natural between-match break. Do not add third-party ad networks.
+
+The production Cloudflare client and production Worker remain separate from the staging preview. No production ad integration has been deployed.
