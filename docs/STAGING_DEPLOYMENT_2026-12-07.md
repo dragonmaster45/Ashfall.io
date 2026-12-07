@@ -42,7 +42,7 @@ Run from a machine with Node.js 18+ and network access:
 node server/staging/smoke-test.mjs
 ```
 
-If successful, test the WebSocket handshake, quick matchmaking, reconnect, WebRTC signaling, relay fallback, and repeated two-device matches. Set `ALLOWED_ORIGINS` only after confirming the exact current game origin(s). Keep the staging URL out of the production game config until these tests pass.
+If successful, test the WebSocket handshake, quick matchmaking, reconnect, WebRTC signaling, relay fallback, and repeated two-device matches. Set `ALLOWED_ORIGINS` only after confirming the exact current game origin(s). Keep the staging URL out of the production game config until these tests pass. A GitHub Actions workflow was added to run this smoke test on pushes to `crazygames-prep`, but no run result has been returned yet.
 
 ## Cost note
 
